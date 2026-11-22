@@ -1,0 +1,11 @@
+# #99 libcoap build and instrumentation diagnostics
+
+These attempts are retained for framework experience and are excluded from the accepted campaign.
+
+1. The initial source build reached `configure`, then failed with `C compiler cannot create executables`. Clang 18 and `--no-install-recommends` had installed the compiler but not `libclang-rt-18-dev`. Installing that compiler-matched runtime made the ASan/UBSan compiler probe succeed.
+2. A rebuild with the runtime package in the main dependency-install layer repeated a large apt install. It was interrupted while Ubuntu archive downloads stalled. The recipe was split into a cached compiler layer and a separate compiler-runtime layer; this avoided repeating the 154 MiB base compiler download.
+3. A successful build exposed an enum-conversion warning in the harness; the enum was explicitly cast and the target rebuilt. A later Docker build hit a transient `github.com:443` TLS error. The exact official v4.3.5 archive and its SHA-256 manifest were extracted from the successfully built image, copied into the build context, and verified by Docker before compilation. This makes the formal build independent of another live GitHub download.
+4. The first 60-second replay-runner preflight exited 21 because the image did not contain `python3`, which the replay helper required. The replay helper was rewritten in Bash to remove this unnecessary runtime dependency. The failed preflight remains at `libcoap-99-preflight/`.
+5. The first formal run was stopped after about seven minutes when the fuzzer repeatedly reported only four coverage edges. The library had ASan/UBSan but not libFuzzer sanitizer-coverage instrumentation; only the small harness was instrumented. It reached 278,177,541 executions with peak RSS 492 MiB and runner exit 22 after the intentional SIGINT. Its files remain in `libcoap-99-diagnostic-harness-only-coverage/` and are not valid baseline results.
+
+The accepted build enables `-fsanitize=fuzzer-no-link,address,undefined` on libcoap itself, links the harness with `-fsanitize=fuzzer,address,undefined`, and asserts that the shared library has `__sanitizer_cov_trace_pc_guard` references. The short preflight must show more than the harness-only coverage before a new 1,800-second formal run can be accepted.

@@ -1,0 +1,13 @@
+# Acceptance — OpenMUC j60870 1.8.0
+
+- **Release:** 1.8.0, the latest stable release on the official OpenMUC download page when checked on 2026-11-21. Source and runtime archive hashes are in `UPSTREAM.txt` and `SHA256SUMS.txt`.
+- **Scope:** in-process IEC 60870-5-104 APCI framing and ASDU decode paths. The harness reads up to eight concatenated APDUs, then calls `ASdu.decode` for I-format frames. It does not exercise TCP connection/session state, timers, or application callbacks.
+- **Build/runtime:** Eclipse Temurin OpenJDK 21.0.13.1; upstream sources compiled with `javac --release 11`. Docker base digest and exact image ID are in `results/build/BUILD-LOCK.md`.
+- **Fuzzer:** Jazzer 0.30.0, standalone; Java bytecode coverage feedback. The target catches declared `IOException` parser rejections but leaves unchecked exceptions visible to Jazzer. The formal run used `--keep_going=0` to continue to the fixed timer after recording a unique exception.
+- **Initial corpus:** 96 deterministic APDUs. 83 ASDU fixtures were reused from the #115 lib60870-C 2.4.1 parser corpus and wrapped in IEC-104 I-format APCI; 13 additional inputs cover U/S control frames, truncation, invalid lengths, leading noise, and concatenated frames. These are parser-driving fixtures, not packet captures. The full manifest records hashes and construction basis.
+- **Initial replay:** 96/96 files invoked. 95 completed without an uncaught runtime exception; one Type 102 `C_RD_NA_1` input triggered the finding described in `results/formal/CRASH-TRIAGE.md`.
+- **Formal:** 2026-11-21 03:19:58.864159389–03:50:02.412492710 UTC; wrapper duration 1,803.577 seconds, Jazzer timer 1,801 seconds; exit 0; 177,564,088 executions, 98,591 average executions/second, `cov=853`, `ft=2806`, 8,018 new units, peak RSS 910 MiB.
+- **Final queue replay:** 663/663 files invoked in a fresh uninstrumented JVM. 662 completed without an uncaught runtime exception; the single reproducible Type 102 exception remained.
+- **Findings:** one deduplicated Java exception (`8e25a6e8ef3ed547`), reproduced in a fresh process from a 15-byte input. No other unique exception was reported. This is an implementation behavior finding, not a security severity assessment. Jazzer's first preflight attempt also exposed that its standalone Java reproducer path must be writable; the successful preflight/formal runs set `--reproducer_path` to the mounted artifacts directory.
+
+The Java coverage counters are instrumentation feedback, not line coverage. This completed baseline records a reproducible parser exception rather than suppressing it; the per-protocol package contains no copy of the central framework experience entry.

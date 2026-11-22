@@ -1,0 +1,7 @@
+# Locked inputs for the asyncua 2.1.0 OPC UA/TCP baseline
+
+The target source is the official `FreeOpcUa/opcua-asyncio` release tag `v2.1.0`. This is an annotated tag: tag object `709d35b31e84d84673984225f2ea37c19735b1a4` peels to source commit `a5a3ce0f6c012e8b09d3e9a948e25a64b2e29b37`. The exact source archive hash is listed in `SHA256SUMS`.
+
+The AFLNet adapter derives from the pinned ProFuzzBench snapshot `0f51f9edf837c2f3d8f0ea98dc3b6c19b4562732`. The included patch series adds OPC UA/TCP message-boundary parsing and response message/service-state feedback, safe dumb-mode termination, cleanup-status reporting, and an explicit mutation-start marker. The target uses OPC UA Binary over TCP with SecurityPolicy None only; it does not claim coverage of encrypted SecureChannels, HTTPS, PubSub, or UDP discovery.
+
+The seed fixtures are derived from the existing upstream open62541 OPC UA/TCP corpus in this workspace. Those fuzz-target inputs append a four-byte memory-limit trailer that is not part of UACP; `make-seeds.py` removes it only when the declared message length proves that it is an external trailer. Each service-request fixture is wrapped with that corpus's HEL and OPN messages so a fresh server can establish a no-security SecureChannel before parsing the request. These are wire-level fixtures generated for a different implementation; replay on asyncua is an explicit preflight gate, and the package distinguishes requests that receive a response from those rejected by state validation.

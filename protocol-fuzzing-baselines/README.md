@@ -2,11 +2,11 @@
 
 The package contents below are expanded into ordinary folders so they can be browsed file by file on GitHub. Folder prefixes follow the order on sheet 4, “基准化推荐顺序”, of the supplied coverage matrix.
 
-This publication contains recommendation ranks 1–79 except rank 5 (Kamailio was absent from the source archive), plus completed ranks 191–202. Ranks 80–190 were absent from the source archive.
+This publication contains recommendation ranks 1–125 except rank 5 (Kamailio was absent from the supplied package archives), plus completed ranks 191–202. This update adds the 46 available rank 80–125 packages from the supplied framework directory.
 
 The package ZIP files themselves are not copied into this directory tree. Each folder keeps the internal path layout and executable bits from its source package. Embedded .git metadata directories are omitted; they contain version-control internals rather than benchmark working files.
 
-The 118.6 MB EMQX build tarball exceeds GitHub’s 100 MiB regular-file limit, so it is stored as two adjacent part files with a SHA-256 reconstruction note in the EMQX directory.
+The 118.6 MB EMQX build tarball exceeds GitHub’s 100 MiB regular-file limit, so it is stored as two adjacent part files with a SHA-256 reconstruction note in the EMQX directory. Other source files over 90 MiB are split into parts of at most 90 MiB; affected package folders contain _GITHUB-LARGE-FILES.md with reconstruction commands and SHA-256 values.
 
 The source workbook, package checksums, original notes, and the expanded extraction manifest are in [the _metadata folder](./_metadata/).
 
@@ -90,6 +90,52 @@ The source workbook, package checksums, original notes, and the expanded extract
 | 77 | [077-P3-Postfix-SMTP-3.11.7/](./077-P3-Postfix-SMTP-3.11.7/) |
 | 78 | [078-P3-libssh-SSH-0.12.2/](./078-P3-libssh-SSH-0.12.2/) |
 | 79 | [079-P3-BoringSSL-TLS-0.20261105.0/](./079-P3-BoringSSL-TLS-0.20261105.0/) |
+| 80 | [080-P3-Mbed-TLS-TLS-4.2.0/](./080-P3-Mbed-TLS-TLS-4.2.0/) |
+| 81 | [081-P3-Libreswan-IKEv2-5.4.1/](./081-P3-Libreswan-IKEv2-5.4.1/) |
+| 82 | [082-P3-strongSwan-IKEv2-6.1.0/](./082-P3-strongSwan-IKEv2-6.1.0/) |
+| 83 | [083-P3-Apache-Kerby-Kerberos-2.1.2/](./083-P3-Apache-Kerby-Kerberos-2.1.2/) |
+| 84 | [084-P3-Heimdal-Kerberos-7.8.0/](./084-P3-Heimdal-Kerberos-7.8.0/) |
+| 85 | [085-P3-MIT-Kerberos-ASN1-1.22.3/](./085-P3-MIT-Kerberos-ASN1-1.22.3/) |
+| 86 | [086-P3-libwebsockets-WebSocket-5.0.0/](./086-P3-libwebsockets-WebSocket-5.0.0/) |
+| 87 | [087-P3-uWebSockets-WebSocket-v20.81.0/](./087-P3-uWebSockets-WebSocket-v20.81.0/) |
+| 88 | [088-P3-WebSocketPP-WebSocket-0.8.2/](./088-P3-WebSocketPP-WebSocket-0.8.2/) |
+| 89 | [089-P3-python-websockets-WebSocket-17.4/](./089-P3-python-websockets-WebSocket-17.4/) |
+| 90 | [090-P3-GNU-Inetutils-Telnet-2.8/](./090-P3-GNU-Inetutils-Telnet-2.8/) |
+| 91 | [091-P3-telnetlib3-Telnet-5.0.2/](./091-P3-telnetlib3-Telnet-5.0.2/) |
+| 92 | [092-P3-LibVNCServer-RFB-0.9.15/](./092-P3-LibVNCServer-RFB-0.9.15/) |
+| 93 | [093-P3-dnsmasq-TFTP-2.93/](./093-P3-dnsmasq-TFTP-2.93/) |
+| 94 | [094-P3-tftp-hpa-TFTP-7.2/](./094-P3-tftp-hpa-TFTP-7.2/) |
+| 95 | [095-P3-troglobit-UFTPD-FTP-2.17/](./095-P3-troglobit-UFTPD-FTP-2.17/) |
+| 96 | [096-P3-Apache-Qpid-Proton-AMQP-0.41.1/](./096-P3-Apache-Qpid-Proton-AMQP-0.41.1/) |
+| 97 | [097-P3-aiocoap-CoAP-0.4.17/](./097-P3-aiocoap-CoAP-0.4.17/) |
+| 98 | [098-P3-Eclipse-Californium-CoAP-3.14.0/](./098-P3-Eclipse-Californium-CoAP-3.14.0/) |
+| 99 | [099-P3-libcoap-CoAP-4.3.5/](./099-P3-libcoap-CoAP-4.3.5/) |
+| 100 | [100-P3-dnsmasq-DHCPv4-2.93/](./100-P3-dnsmasq-DHCPv4-2.93/) |
+| 101 | [101-P3-Dragonfly-RESP-v2.1/](./101-P3-Dragonfly-RESP-v2.1/) |
+| 102 | [102-P3-Garnet-RESP-v2.2.13/](./102-P3-Garnet-RESP-v2.2.13/) |
+| 103 | [103-P3-KeyDB-RESP-v6.3.4/](./103-P3-KeyDB-RESP-v6.3.4/) |
+| 104 | [104-P3-Valkey-RESP-9.1.3/](./104-P3-Valkey-RESP-9.1.3/) |
+| 105 | [105-P3-Couchbase-Memcached-8.0.3/](./105-P3-Couchbase-Memcached-8.0.3/) |
+| 106 | [106-P3-Dragonfly-Memcached-v2.1/](./106-P3-Dragonfly-Memcached-v2.1/) |
+| 107 | [107-P3-Twemproxy-Memcached-0.5.0/](./107-P3-Twemproxy-Memcached-0.5.0/) |
+| 108 | [108-P3-SSDB-native-1.9.9/](./108-P3-SSDB-native-1.9.9/) |
+| 109 | [109-P3-libmodbus-Modbus-TCP-3.2.0/](./109-P3-libmodbus-Modbus-TCP-3.2.0/) |
+| 110 | [110-P3-modbus-tk-Modbus-TCP-1.1.5/](./110-P3-modbus-tk-Modbus-TCP-1.1.5/) |
+| 111 | [111-P3-PyModbus-Modbus-TCP-3.16.2/](./111-P3-PyModbus-Modbus-TCP-3.16.2/) |
+| 112 | [112-P3-asyncua-OPC-UA-TCP-2.1.0/](./112-P3-asyncua-OPC-UA-TCP-2.1.0/) |
+| 113 | [113-P3-node-opcua-OPC-UA-TCP-2.187.3/](./113-P3-node-opcua-OPC-UA-TCP-2.187.3/) |
+| 114 | [114-P3-OpenDNP3-DNP3-3.1.2/](./114-P3-OpenDNP3-DNP3-3.1.2/) |
+| 115 | [115-P3-lib60870-C-IEC-104-2.4.1/](./115-P3-lib60870-C-IEC-104-2.4.1/) |
+| 116 | [116-P3-lib60870.NET-IEC-104-2.3.0/](./116-P3-lib60870.NET-IEC-104-2.3.0/) |
+| 117 | [117-P3-OpenMUC-j60870-IEC-104-1.8.0/](./117-P3-OpenMUC-j60870-IEC-104-1.8.0/) |
+| 118 | [118-P3-Net-SNMP-SNMP-5.9.5.2/](./118-P3-Net-SNMP-SNMP-5.9.5.2/) |
+| 119 | [119-P3-freeDiameter-Diameter-1.6.0/](./119-P3-freeDiameter-Diameter-1.6.0/) |
+| 120 | [120-P3-go-diameter-Diameter-4.6.0/](./120-P3-go-diameter-Diameter-4.6.0/) |
+| 121 | [121-P3-Open5GS-Diameter-S6a-v2.8.0/](./121-P3-Open5GS-Diameter-S6a-v2.8.0/) |
+| 122 | [122-P3-FreeRADIUS-TACACS-v4-development-2a193ce/](./122-P3-FreeRADIUS-TACACS-v4-development-2a193ce/) |
+| 123 | [123-P3-Shrubbery-tac_plus-TACACS+-F4.0.4.32/](./123-P3-Shrubbery-tac_plus-TACACS+-F4.0.4.32/) |
+| 124 | [124-P3-tac_plus-ng-TACACS+-master-843586f/](./124-P3-tac_plus-ng-TACACS+-master-843586f/) |
+| 125 | [125-P3-chrony-NTP-4.9/](./125-P3-chrony-NTP-4.9/) |
 | 191 | [191-DONE-uftpd-2.17/](./191-DONE-uftpd-2.17/) |
 | 192 | [192-DONE-Asterisk-SIP-23.5.0/](./192-DONE-Asterisk-SIP-23.5.0/) |
 | 193 | [193-DONE-NFS-Ganesha-V9.14/](./193-DONE-NFS-Ganesha-V9.14/) |

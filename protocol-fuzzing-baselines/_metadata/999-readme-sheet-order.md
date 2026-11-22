@@ -1,7 +1,5 @@
-# 协议模糊测试基准包
+# Protocol fuzzing benchmark directories
 
-本发布收录用户提供的 `FUZZ.zip` 中 90 个基准包。文件名前缀是工作簿第 4 个工作表“基准化推荐顺序”中的推荐序号；压缩包内容按原始字节复制。
+This directory tree follows recommendation numbers on sheet 4, “基准化推荐顺序,” of the supplied coverage matrix. This update adds the 46 available benchmark packages numbered 80–125 as directly browsable folders. Original package ZIPs are not copied into this tree.
 
-本压缩包集合对应推荐序号 1–79（缺少 #5 Kamailio）以及已完成序号 191–202。源 `FUZZ.zip` 未包含序号 80–190 的基准包。
-
-随附用户提供的覆盖矩阵工作簿、按推荐顺序排列的 CSV 清单、SHA-256 校验值，以及源归档中的 README、版本核验清单和基准化经验库。
+The supplied framework folder did not contain package artifacts for rank 5 (Kamailio) or ranks 126–190. Files larger than 90 MiB are split into adjacent parts; _GITHUB-LARGE-FILES.md in affected folders gives the reconstruction command and source SHA-256.

@@ -1,0 +1,5 @@
+# Replay PID telemetry correction
+
+The formal run itself completed on schedule and was not repeated. The first replay report used `/results/target-runtime/nutcracker.pid`, while this campaign's actual output directory was `/results/formal/target-runtime/`. As a result, the old report marked all samples as not alive even though it received the expected response, EOF, or timeout event. An isolated post-run smoke confirmed a live Twemproxy PID after a VERSION response.
+
+The replay script now resolves the PID file from the exported `WORKDIR` and target logs from `TARGET_LOG_DIR`. The initial reports are retained as `pre-seed-before-pid-fix.json` and `queue-before-pid-fix.json`; corrected primary reports show 11/11 seed and 11/11 queue processes alive, with zero replay failures. The corrected replay used Docker's init reaper so the reset helper did not mistake orphaned service processes for live zombies. This is a measurement-path defect, not evidence that the target exited. The script captured inside the original formal output is preserved as `replay_queue-before-pid-fix.py`.

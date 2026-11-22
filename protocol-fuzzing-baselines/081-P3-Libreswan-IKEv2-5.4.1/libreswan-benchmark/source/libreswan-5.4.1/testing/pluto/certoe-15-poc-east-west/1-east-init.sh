@@ -1,0 +1,14 @@
+/testing/guestbin/swan-prep --nokeys
+/testing/x509/import.sh real/mainca/east.p12
+../../guestbin/ip-route.sh del default
+../../guestbin/ip-route.sh add default via 192.9.2.1
+cp east-ikev2-oe.conf /etc/ipsec.d/ikev2-oe.conf
+cp policies/* /etc/ipsec.d/policies/
+echo "192.1.2.45/32"  >> /etc/ipsec.d/policies/private
+restorecon -R /etc/ipsec.d
+ipsec start
+../../guestbin/wait-until-pluto-started
+ipsec whack --impair suppress_retransmits
+# give OE policies time to load
+../../guestbin/wait-for.sh --match 'loaded 10,' -- ipsec auto --status
+echo "initdone"

@@ -1,0 +1,3 @@
+# Kerby image build attempt 10 — transient Maven transfer failure
+
+This rebuild followed a harness/seed update for the reproduced `Asn1Flags.value2Flags` finding. Docker reused the completed Ubuntu, Java 17, Maven 3.10.0, source extraction, and Jazzer layers. Maven Central then closed the transfer of `org.apache.maven.shared:maven-shared-utils:3.4.2` before the declared content length arrived (expected 151,103 bytes; received 106,030 bytes). The `maven-compiler-plugin:3.15.0:compile` step stopped before compiling; this was a dependency transport failure, not a Kerby compiler or harness diagnostic. The attempt was not used for any fuzz result. A retry is required before preflight.

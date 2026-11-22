@@ -1,0 +1,3 @@
+# Initial Telnet corpus
+
+The corpus is a fixed, hand-constructed set based on the Telnet command and option grammar, with valid and truncated cases kept distinct. `01` covers RFC 854 negotiation and ECHO/SGA/TTYPE bytes; `02` exercises LINEMODE and NAWS payload shapes; `03` requests terminal type under RFC 1091; `04` uses NEW-ENVIRON markers; `05` sends single-byte commands; `06` sends a login line; and `07`/`08` are deliberate truncation boundaries. The files are not copied from another target's corpus. Their exact bytes are reproducible with `../tests/make_seeds.py`, and `SHA256SUMS` fixes the initial campaign set.

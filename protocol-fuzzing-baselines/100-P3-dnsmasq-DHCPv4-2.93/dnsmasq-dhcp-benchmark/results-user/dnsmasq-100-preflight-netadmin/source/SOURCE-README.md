@@ -1,0 +1,1 @@
+dnsmasq 2.93 official source archive and signature; AFLNet source at commit 0f51f9edf837c2f3d8f0ea98dc3b6c19b4562732; the AFLNet adapter applies `aflnet-tftp-udp.patch` first, then `aflnet-dhcp-udp.patch`. SHA-256 manifests cover all fetched/source patch files.

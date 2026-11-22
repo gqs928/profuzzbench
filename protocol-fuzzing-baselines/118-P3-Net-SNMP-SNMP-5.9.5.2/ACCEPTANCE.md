@@ -1,0 +1,11 @@
+# Acceptance — Net-SNMP SNMP parser, recommendation #118
+
+- **Upstream version:** Net-SNMP 5.9.5.2, the latest stable release verified for this run. The official download page and source archive hash are recorded in `UPSTREAM.txt`.
+- **Target seam:** `snmp_parse()` from the locked Net-SNMP library, called with a fresh `netsnmp_session` and `netsnmp_pdu` per input. This profile exercises packet/PDU parsing; it does not launch an agent or manager, open a transport, establish SNMPv3 USM state, or cover MIB/application behavior.
+- **Seed basis:** 24 deterministic BER inputs. One is the upstream `T105trap_parse_clib.c` parser vector; the rest are generated SNMPv1/v2c Get/GetNext/Set/Response/Trap/Inform/Report/GetBulk structures and malformed length/tag boundaries. Initial replay invoked all 24: 18 returned parser success and 6 were rejected. The manifest includes each seed hash and construction basis.
+- **Preflight:** the first 60-second attempt failed before fuzzing because fork mode could not create `fuzz-0.log` in the image's non-writable default directory. The runner was changed to use the mounted result directory as the container working directory. The successful 60-second preflight completed in 66.690 seconds wall time with exit 0, `cov=2294`, `ft=2148`, and zero crash/timeout/OOM.
+- **Formal campaign:** requested 1,800 seconds; libFuzzer reports 1,836 seconds including fork-mode wrap-up; host wrapper measured 1,837.163 seconds. Exit 0; 182,777,616 executions, about 102,790 executions/second at the final sample, `cov=2355`, `ft=2661`, and zero crash/timeout/OOM. No crash artifacts were written.
+- **Final-corpus replay:** a fresh replay process invoked all 258 files: 18 parser successes and 240 parser rejections, exit 0, with no ASan/UBSan report. Parser rejection is expected input handling, not a target crash.
+- **Metric boundary:** `cov` and `ft` are libFuzzer sanitizer-coverage feature counts, not a line-coverage percentage. The counts do not imply SNMP agent, network transport, SNMPv3, or semantic operation coverage.
+
+The complete preflight, formal log, initial-seed replay, final-corpus replay, source archive, build instructions, seed files, manifest and sidecar hashes are in this package. The central automation-framework experience entry is maintained only in the shared experience library, not duplicated here.

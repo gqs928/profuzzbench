@@ -1,0 +1,3 @@
+# Kerby Asn1Flags bounds failure
+
+The 294-byte input is a malformed AS-REQ and SHA-256 `ad219b69a3c19472f7ad7ef02b35fa16fbf70bd221651287f1502c24928f1d11`. It was saved by Jazzer in formal attempt 2 and independently replayed against the final Kerby 2.1.2 image with exit status 77. The exception is `ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2`, at `Asn1Flags.value2Flags(Asn1Flags.java:118)` while decoding a bit string. The generated decoder reaches `Asn1BitString.toValue`, whose virtual `setValue` call enters `Asn1Flags.setValue` and reads four bytes before the subclass's later length validation in `Asn1Flags.toValue` can run. This is a parser-level reproducer; this profile does not independently verify reachability through a live KDC listener.

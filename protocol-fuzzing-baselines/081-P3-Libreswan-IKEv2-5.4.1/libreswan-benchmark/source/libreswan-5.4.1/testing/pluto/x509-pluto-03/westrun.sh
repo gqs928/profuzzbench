@@ -1,0 +1,4 @@
+ipsec up westnet-eastnet-x509-cr # sanitize-retransmits
+../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
+ipsec trafficstatus
+echo done

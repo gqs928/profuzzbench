@@ -1,0 +1,3 @@
+# Kerby image build attempt 12 — Maven Central transfer failure
+
+The Kerby module compile and updated harness inputs were not reached because the `dependency:build-classpath` Maven step again stopped on the 9,223,908-byte test-scoped `net.bytebuddy:byte-buddy:1.18.3` transfer (7,998,934 bytes received). Excluding the artifact from the generated classpath did not prevent Maven from resolving its project test graph. The exact central artifact, POM, and matching SHA-1 metadata were exported from the previously successful build and are now vendored with SHA-256 checks in the Dockerfile. Full build output is in `results/build-attempt-12.log`.

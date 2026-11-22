@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+# -*- mode: python; -*-
+
+"""Insert/remove port exclude overrides.
+
+# OE's IPsec SA's are always setup as full host-to-host covering all protoports
+# This file specifies higher priority (lower number) rules to define exceptions
+# Exceptions will prevent ACQUIREs, but if gw responded to OE, tunnel will be
+#   up but exceptions will take priority and thus 'leak' in the clear.
+# NONE of these exceptions will overrule a statically configured tunnel, unless
+#  a priority of <= XXX is specified
+
+# direction (in/out/both) | protocol | source IP@port range |
+#   dest IP@port range | prio
+
+# allow incoming port 22 cleartext
+# direction	Protocol	Source	Dest	Prio
+#in		tcp		any	22	1023
+
+# allow incoming DNS over udp and tcp in the clear
+#in		tcp		any	53	1023
+#in		udp		any	53	1023
+
+# allow in/out traffic to port 22 in cleartext
+#both		tcp		any	22	1023
+
+# Allow incoming port 443 unencrypted from 10/8
+#in		tcp	10.0.0.0/8	443	1023
+
+# Allow syslog to/from all nodes in 10/8
+#both		udp	10.0.0.0/8@514	10.0.0.0/8@514	1023
+"""
+
+import os
+import subprocess
+import sys
+import time
+
+
+PORTFILE = "@@IPSEC_CONFDDIR@@/policies/portexcludes.conf"
+VERBOSE = False
+INWHACK = ("ipsec whack --name portexclude-DIRECTION-FAMILY-LINENR "
+           "--ipv4 --priority PRIORITY --pass --host 127.0.0.1 "
+           "--client DESTNET --clientprotoport PROTO/DESTPORT "
+           "--to --host 0.0.0.0 --client SOURCENET "
+           "--clientprotoport PROTO/SOURCEPORT --route")
+OUTWHACK = ("ipsec whack --name portexclude-DIRECTION-FAMILY-LINENR "
+            "--ipv4 --priority PRIORITY --pass --host 127.0.0.1 "
+            "--client SOURCENET --clientprotoport PROTO/SOURCEPORT "
+            "--to --host 0.0.0.0 --client DESTNET "
+            "--clientprotoport PROTO/DESTPORT --route")
+
+
+def clear_portrules():
+    """Clear all existing rules."""
+    try:
+        ret = subprocess.check_output("ipsec status", shell=True,
+                                      stderr=subprocess.STDOUT,
+                                      encoding='utf-8', errors='ignore')
+    except subprocess.CalledProcessError as error:
+        print(error.output.strip())
+        return
+
+    for line in ret.splitlines():
+        if "policy: AUTH_NEVER+TUNNEL+PASS+NEVER_NEGOTIATE" in line:
+            conn = line.split()[1][:-1]
+            if "portexclude" not in conn:
+                continue
+            whackcmd = f"ipsec whack --delete --name {conn}"
+            if VERBOSE:
+                print(whackcmd)
+            try:
+                subprocess.check_output(whackcmd, shell=True,
+                                        stderr=subprocess.STDOUT,
+                                        encoding='utf-8', errors='ignore')
+            except subprocess.CalledProcessError as error:
+                print(error.output.strip())
+
+
+def main():
+    """Big Main Program."""
+    # pylint: disable=too-many-branches
+    if not os.path.isfile("@@RUNDIR@@/pluto.pid"):
+        sys.exit("libreswan service is not running")
+
+    try:
+        with open(PORTFILE, 'r', encoding='utf-8', errors='ignore') as fhn:
+            lines = fhn.readlines()
+    except FileNotFoundError:
+        sys.exit()  # Nothing to do
+    except OSError:
+        sys.exit(f"failed to open {PORTFILE}")
+
+    clear = False
+    if "-v" in sys.argv or "--verbose" in sys.argv:
+        global VERBOSE  # pylint: disable=global-statement
+        VERBOSE = True
+    if "-c" in sys.argv or "--clear" in sys.argv:
+        clear = True
+    if "-w" in sys.argv or "--wait" in sys.argv:
+        time.sleep(5)
+
+    clear_portrules()
+    if clear:
+        sys.exit()
+
+    linenr = 0
+    for line in lines:
+        linenr = linenr + 1
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+
+        try:
+            direction, proto, source, dest, prio = line.split()
+        except ValueError:
+            print(f"# skipped broken line {linenr}")
+            continue
+
+        if direction in ("in", "out"):
+            dorules(linenr, direction, proto, source, dest, prio)
+        else:
+            dorules(linenr, "in", proto, source, dest, prio)
+            # skip symmetric rules which don't need reverse rule
+            if source != dest:
+                dorules(linenr, "out", proto, source, dest, prio)
+
+
+def dorules(linenr, direction, proto, source, dest, prio):
+    """Add single config line rule.
+
+    Check if we need to expand a rule to ipv4 and ipv6.
+    This happens when network is specified as "any" or when only
+    specifying a port number.
+    """
+    # pylint: disable=too-many-arguments
+    # pylint: disable=too-many-branches
+    if "any" in source and "any" in dest:
+        print(f"Ignored rule on line {linenr} - any* to any* would cover "
+              f"ALL traffic")
+        return
+    if (  # pylint: disable=too-many-boolean-expressions
+            ("any6" in source and "." in dest) or
+            ("any4" in source and ":" in dest) or
+            ("." in source and ":" in dest) or
+            (":" in source and "." in dest)
+    ):
+        print(f"Ignored rule on line {linenr} - cannot mix ipv4 and ipv6")
+        return
+
+    if source == "any6":
+        source = "::/0"
+    if source == "any4":
+        source = "0.0.0.0/0"
+    if dest == "any6":
+        dest = "::/0"
+    if dest == "any4":
+        dest = "0.0.0.0/0"
+
+    if source == "any" or source.isdigit():
+        if "." in dest:
+            dorule(linenr, direction, proto, "0.0.0.0/0", dest, prio, "ipv4")
+        elif ":" in dest:
+            dorule(linenr, direction, proto, "::/0", dest, prio, "ipv6")
+        else:
+            dorule(linenr, direction, proto, "0.0.0.0/0", dest, prio, "ipv4")
+            dorule(linenr, direction, proto, "::/0", dest, prio, "ipv6")
+
+    elif dest == "any" or dest.isdigit():
+        if "." in source:
+            dorule(linenr, direction, proto, source, dest, prio, "ipv4")
+        elif ":" in source:
+            dorule(linenr, direction, proto, source, "::/0", prio, "ipv6")
+        else:
+            dorule(linenr, direction, proto, source, dest, prio, "ipv4")
+            dorule(linenr, direction, proto, source, "::/0", prio, "ipv6")
+
+    elif "." in source:
+        dorule(linenr, direction, proto, source, dest, prio, "ipv4")
+    elif ":" in source:
+        dorule(linenr, direction, proto, source, dest, prio, "ipv6")
+
+
+def addr_to_net_port(addr, fam):
+    """Split address to net,port."""
+    if "@" in addr:
+        net, port = addr.split("@", 1)
+    elif addr.isdigit():
+        port = addr
+        if fam == "ipv4":
+            net = "0.0.0.0/0"
+        else:
+            net = "::/0"
+    else:
+        net = addr
+        port = "0"
+    return net, port
+
+
+def dorule(linenr, direction, proto, source, dest, prio, fam):
+    """Add single whack rule."""
+    # pylint: disable=too-many-arguments
+    if direction == "in":
+        whackcmd = INWHACK
+    else:
+        whackcmd = OUTWHACK
+
+    whackcmd = whackcmd.replace("PRIORITY", prio)
+    whackcmd = whackcmd.replace("PROTO", proto)
+    whackcmd = whackcmd.replace("DIRECTION", direction)
+    whackcmd = whackcmd.replace("FAMILY", fam)
+    whackcmd = whackcmd.replace("LINENR", str(linenr))
+
+    if fam == "ipv6":
+        whackcmd = whackcmd.replace("--ipv4", "--ipv6")
+        whackcmd = whackcmd.replace("host 127.0.0.1", "host ::1")
+        whackcmd = whackcmd.replace("host 0.0.0.0", "host ::0")
+
+    sourcenet, sourceport = addr_to_net_port(source, fam)
+    destnet, destport = addr_to_net_port(dest, fam)
+
+    whackcmd = whackcmd.replace("SOURCENET", sourcenet)
+    whackcmd = whackcmd.replace("SOURCEPORT", sourceport)
+    whackcmd = whackcmd.replace("DESTNET", destnet)
+    whackcmd = whackcmd.replace("DESTPORT", destport)
+
+    if VERBOSE:
+        print(whackcmd)
+    try:
+        ret = subprocess.check_output(whackcmd, shell=True,
+                                      stderr=subprocess.STDOUT,
+                                      encoding='utf-8', errors='ignore')
+        if VERBOSE:
+            print(ret.strip())
+    except subprocess.CalledProcessError as error:
+        print(error.output.strip())
+
+
+if __name__ == "__main__":
+    main()

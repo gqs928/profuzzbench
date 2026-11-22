@@ -1,0 +1,3 @@
+# OPC UA/TCP seed fixture provenance
+
+These message fixtures are the deterministic formal-corpus representatives already selected from the `tests/fuzz/fuzz_binary_message_corpus/generated/` input corpus for the open62541 1.5.10 fuzzing profile in this workspace. They are kept as source provenance, not claimed to originate from asyncua or to have been accepted by asyncua. Each `.bin` ends with the four-byte memory-limit trailer consumed by the open62541 libFuzzer harness; `make-seeds.py` verifies each frame's declared UACP size and removes only this external trailer before producing network streams. `SHA256SUMS` locks these original files.
