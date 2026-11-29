@@ -1,0 +1,13 @@
+# Acceptance: nginx HTTP/1.30.8
+
+- **Source:** official nginx 1.30.8 release archive; SHA-256 `f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1`.
+- **Target and scope:** upstream Google OSS-Fuzz `http_request_fuzzer`, using a protobuf request/reply representation and fake connections. It exercises in-process HTTP request and proxy/upstream code paths, not a production listener or complete TCP session.
+- **Tooling:** Clang 21.1.8, libFuzzer, ASan, and UBSan.
+- **Preflight:** 62 seconds; 942,911 executions; 15,208 executions/second; peak RSS 506 MiB. Evidence: `results/preflight.log`.
+- **Preflight findings:** UBSan reported null-pointer argument use at `src/core/ngx_string.c:84`, indirect-call type mismatches in `src/core/ngx_output_chain.c`, and misaligned `uint32_t` loads in `src/http/ngx_http_parse.c`. LSan reported 7,487,872 bytes in 58,499 allocations rooted in `ngx_http_upstream_connect` / `ngx_create_pool`. The leak accumulated across persistent harness inputs; the harness manually finalizes fake requests without fully simulating upstream connection destruction. The empty `crash-da39a3ee6e5b4b0d3255bfef95601890afd80709` file is not a reproducer.
+- **Formal run:** 1,802 seconds; 8,561,882 executions; 4,751 executions/second; final `cov=6763`, `ft=11783`; 8,124 new units; peak RSS 530 MiB; exit code 0. The command set `ASAN_OPTIONS=detect_leaks=0:symbolize=1` because preflight traced LSan accumulation to the persistent harness. ASan and UBSan remained enabled. Evidence: `results/formal/run.log`.
+- **Corpus and smoke:** all 4 original seeds replayed (5 executions including the libFuzzer initialization unit); the 6,227-file generated corpus replay completed 6,471 executions. The corrected post-run smoke used the 4 initial seeds and completed exactly 100 runs; it reproduced null-pointer and indirect-call type-mismatch UBSan reports. Logs: `results/replay-seeds.log`, `results/replay-final-corpus.log`, and `results/smoke-100-post-seeds.log`. `results/smoke-100-post.log` records the earlier full-corpus pass and is not counted as a 100-run smoke.
+- **Formal findings:** UBSan emitted 23 diagnostics across the request parser and output chain, including the three classes listed above. Replay and smoke reproduced UBSan findings. No ASan memory error or non-empty crash artifact occurred. LSan was disabled in the formal campaign and is therefore not evaluated there.
+- **Containers/images:** no container or image was created; Docker daemon was unavailable.
+
+The formal run is not considered sanitizer-clean. No finding here alone establishes production impact or security severity.

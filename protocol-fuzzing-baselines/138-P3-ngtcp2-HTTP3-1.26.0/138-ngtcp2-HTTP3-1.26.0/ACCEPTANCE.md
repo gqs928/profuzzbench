@@ -1,0 +1,12 @@
+# Acceptance: ngtcp2 / nghttp3 HTTP/3 Parsers
+
+- **Version locks:** ngtcp2 v1.26.0 (`6a22a4d7a111f6b52391910e40ad3681a09cfb9c`), nghttp3 v1.19.0 (`dc83309ca5fd2beb91cc5c030a2d30525e9f2a00`), its `sfparse` submodule pin, and OpenSSL 4.1.0 are recorded in `fuzz/source-lock.json`, including archive SHA-256 values.
+- **Targets and scope:** official nghttp3 `fuzz_http3serverreq` and `fuzz_qpackdecoder`, built with Clang 21 libFuzzer/ASan/UBSan. These are HTTP/3 server request parser and QPACK decoder targets. The formal campaigns do not exercise ngtcp2 QUIC packet processing, a completed QUIC handshake, an HTTP/3 transport exchange, or a listener. The existing ngtcp2 `osslserver` QUIC Initial benchmark is separate.
+- **Preflight:** `fuzz_http3serverreq` ran 62 seconds / 297,768 executions / 4,802 executions per second / 401 MiB peak RSS. `fuzz_qpackdecoder` ran 62 seconds / 525,164 executions / 8,470 executions per second / 433 MiB peak RSS. Evidence is in `results/preflight-http3serverreq.log` and `results/preflight-qpackdecoder.log`.
+- **Seed replay and smoke:** each target's upstream seed replay completed 2 executions and its 100-run smoke completed 100 iterations. Evidence is in the corresponding `results/replay-*.log` and `results/smoke-*.log` files.
+- **`fuzz_http3serverreq` formal run:** 1,802 seconds; 16,246,394 executions; 9,015 executions/second; final `cov=6051`, `ft=30640`; 17,806 new units; peak RSS 534 MiB; exit code 0. No sanitizer report occurred. Final corpus: 6,263 files, replayed in 6,264 executions with no sanitizer report. Evidence: `results/formal/http3serverreq/run.log` and `results/replay-final-http3serverreq.log`.
+- **`fuzz_qpackdecoder` formal run:** 1,802 seconds; 68,084,198 executions; 37,782 executions/second; final `cov=2017`, `ft=12248`; 9,526 new units; peak RSS 649 MiB; exit code 0. No sanitizer report occurred. Final corpus: 5,609 files, replayed in 5,610 executions with no sanitizer report. Evidence: `results/formal/qpackdecoder/run.log` and `results/replay-final-qpackdecoder.log`.
+- **Post-run smoke:** each target's `-runs=100` smoke used 8 copied seed inputs, avoiding the full-corpus run-limit ambiguity. Both completed exactly 100 executions. Evidence: `results/smoke-100-post-http3serverreq.log` and `results/smoke-100-post-qpackdecoder.log`.
+- **Containers/images:** no container or image was created; Docker daemon was unavailable.
+
+Do not report these parser results as an end-to-end ngtcp2 or full HTTP/3 benchmark.

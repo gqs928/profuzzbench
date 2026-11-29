@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2016 Cisco Systems, Inc. and others. All rights reserved.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v1.0 which accompanies this distribution,
+ * and is available at http://www.eclipse.org/legal/epl-v10.html
+ */
+package org.opendaylight.netconf.topology.singleton.impl;
+
+import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import org.apache.pekko.actor.ActorRef;
+import org.apache.pekko.pattern.Patterns;
+import org.opendaylight.controller.cluster.schema.provider.RemoteYangTextSourceProvider;
+import org.opendaylight.controller.cluster.schema.provider.impl.YangTextSchemaSourceSerializationProxy;
+import org.opendaylight.netconf.topology.singleton.messages.YangTextSchemaSourceRequest;
+import org.opendaylight.yangtools.yang.model.api.source.SourceIdentifier;
+
+public class ProxyYangTextSourceProvider implements RemoteYangTextSourceProvider {
+    private final ActorRef masterRef;
+    private final Duration actorResponseWaitTime;
+
+    public ProxyYangTextSourceProvider(final ActorRef masterRef, final Duration actorResponseWaitTime) {
+        this.masterRef = masterRef;
+        this.actorResponseWaitTime = actorResponseWaitTime;
+    }
+
+    @Override
+    public CompletionStage<Set<SourceIdentifier>> getProvidedSources() {
+        // NOOP
+        return CompletableFuture.completedStage(Set.of());
+    }
+
+    @Override
+    public CompletionStage<YangTextSchemaSourceSerializationProxy> getYangTextSchemaSource(
+            final SourceIdentifier sourceIdentifier) {
+        return Patterns.ask(masterRef, new YangTextSchemaSourceRequest(sourceIdentifier), actorResponseWaitTime)
+            .thenApply(YangTextSchemaSourceSerializationProxy.class::cast);
+    }
+}

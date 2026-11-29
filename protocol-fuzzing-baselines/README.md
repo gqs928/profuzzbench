@@ -2,7 +2,7 @@
 
 The package contents below are expanded into ordinary folders so they can be browsed file by file on GitHub. Folder prefixes follow the order on sheet 4, “基准化推荐顺序”, of the supplied coverage matrix.
 
-This publication contains recommendation ranks 1–125 except rank 5 (Kamailio was absent from the supplied package archives), plus completed ranks 191–202. This update adds the 46 available rank 80–125 packages from the supplied framework directory.
+This publication contains recommendation ranks 1–202 in workbook order. Ranks 1–190 follow the recommendation order, followed by completed ranks 191–202.
 
 The package ZIP files themselves are not copied into this directory tree. Each folder keeps the internal path layout and executable bits from its source package. Embedded .git metadata directories are omitted; they contain version-control internals rather than benchmark working files.
 
@@ -136,6 +136,72 @@ The source workbook, package checksums, original notes, and the expanded extract
 | 123 | [123-P3-Shrubbery-tac_plus-TACACS+-F4.0.4.32/](./123-P3-Shrubbery-tac_plus-TACACS+-F4.0.4.32/) |
 | 124 | [124-P3-tac_plus-ng-TACACS+-master-843586f/](./124-P3-tac_plus-ng-TACACS+-master-843586f/) |
 | 125 | [125-P3-chrony-NTP-4.9/](./125-P3-chrony-NTP-4.9/) |
+| 5 | [005-P2-Kamailio-SIP-6.1.5/](./005-P2-Kamailio-SIP-6.1.5/) |
+| 126 | [126-P3-NTPsec-NTP-1.2.6/](./126-P3-NTPsec-NTP-1.2.6/) |
+| 127 | [127-P3-OpenNTPD-NTP-7.9p1/](./127-P3-OpenNTPD-NTP-7.9p1/) |
+| 128 | [128-P3-gRPC-Core-HTTP2-1.85.0/](./128-P3-gRPC-Core-HTTP2-1.85.0/) |
+| 129 | [129-P3-gRPC-Go-HTTP2-1.85.0/](./129-P3-gRPC-Go-HTTP2-1.85.0/) |
+| 130 | [130-P3-gRPC-Java-HTTP2-1.85.1/](./130-P3-gRPC-Java-HTTP2-1.85.1/) |
+| 131 | [131-P3-BACnet-Stack-BACnetIP-1.7.0/](./131-P3-BACnet-Stack-BACnetIP-1.7.0/) |
+| 132 | [132-P3-BACnet4J-BACnetIP-2.0.4/](./132-P3-BACnet4J-BACnetIP-2.0.4/) |
+| 133 | [133-P3-BACpypes-BACnetIP-0.18.6/](./133-P3-BACpypes-BACnetIP-0.18.6/) |
+| 134 | [134-P3-Mbed-TLS-DTLS-4.2.0/](./134-P3-Mbed-TLS-DTLS-4.2.0/) |
+| 135 | [135-P3-H2O-HTTP-2026-11-14/](./135-P3-H2O-HTTP-2026-11-14/) |
+| 136 | [136-P3-lighttpd-HTTP-1.4.85/](./136-P3-lighttpd-HTTP-1.4.85/) |
+| 137 | [137-P3-nginx-HTTP-1.30.8/](./137-P3-nginx-HTTP-1.30.8/) |
+| 138 | [138-P3-ngtcp2-HTTP3-1.26.0/](./138-P3-ngtcp2-HTTP3-1.26.0/) |
+| 139 | [139-P3-Samba-SMB-4.25.1/](./139-P3-Samba-SMB-4.25.1/) |
+| 140 | [140-P3-Dropbear-SSH-2026.94/](./140-P3-Dropbear-SSH-2026.94/) |
+| 141 | [141-P3-LibreSSL-TLS-4.4.1/](./141-P3-LibreSSL-TLS-4.4.1/) |
+| 142 | [142-P3-wolfSSL-TLS-5.9.4/](./142-P3-wolfSSL-TLS-5.9.4/) |
+| 143 | [143-P3-dnsmasq-DNS-2.93/](./143-P3-dnsmasq-DNS-2.93/) |
+| 144 | [144-P3-TinyDTLS-DTLS-snapshot 2026-10-19/](./144-P3-TinyDTLS-DTLS-snapshot 2026-10-19/) |
+| 145 | [145-P3-OpenSSH-SSH-10.6p1/](./145-P3-OpenSSH-SSH-10.6p1/) |
+| 146 | [146-P3-GnuTLS-TLS-3.8.13/](./146-P3-GnuTLS-TLS-3.8.13/) |
+| 147 | [147-P3-BFTPD-FTP-6.7/](./147-P3-BFTPD-FTP-6.7/) |
+| 148 | [148-P3-LightFTP-FTP-snapshot 2026-10-19/](./148-P3-LightFTP-FTP-snapshot 2026-10-19/) |
+| 149 | [149-P3-ProFTPD-FTP-1.3.9e/](./149-P3-ProFTPD-FTP-1.3.9e/) |
+| 150 | [150-P3-Pure-FTPd-FTP-1.0.54/](./150-P3-Pure-FTPd-FTP-1.0.54/) |
+| 151 | [151-P3-Exim-SMTP-4.100.1/](./151-P3-Exim-SMTP-4.100.1/) |
+| 152 | [152-P3-forked-daapd-DAAP-29.3/](./152-P3-forked-daapd-DAAP-29.3/) |
+| 153 | [153-P3-DCMTK-DICOM-3.7.1/](./153-P3-DCMTK-DICOM-3.7.1/) |
+| 154 | [154-P3-OpenSSL-TLS-4.1.0/](./154-P3-OpenSSL-TLS-4.1.0/) |
+| 155 | [155-P3-Live555-RTSP-2026-10-24/](./155-P3-Live555-RTSP-2026-10-24/) |
+| 156 | [156-P3-curl-libcurl-FTP-8.23.0/](./156-P3-curl-libcurl-FTP-8.23.0/) |
+| 157 | [157-P3-curl-libcurl-HTTP-8.23.0/](./157-P3-curl-libcurl-HTTP-8.23.0/) |
+| 158 | [158-P3-linux-ksmbd-smb-fuzz-baseline-7.3.6-2026-11-27/](./158-P3-linux-ksmbd-smb-fuzz-baseline-7.3.6-2026-11-27/) |
+| 159 | [159-P3-curl-libcurl-SMTP-8.23.0/](./159-P3-curl-libcurl-SMTP-8.23.0/) |
+| 160 | [160-P3-libssh2-SSH-1.11.1/](./160-P3-libssh2-SSH-1.11.1/) |
+| 161 | [161-P3-noVNC-RFB-1.7.0/](./161-P3-noVNC-RFB-1.7.0/) |
+| 162 | [162-P3-FreeRDP-RDP-3.33.1/](./162-P3-FreeRDP-RDP-3.33.1/) |
+| 163 | [163-P3-rdesktop-RDP-1.9.0/](./163-P3-rdesktop-RDP-1.9.0/) |
+| 164 | [164-P3-FreeBSD-NFS-15.0.0/](./164-P3-FreeBSD-NFS-15.0.0/) |
+| 165 | [165-P3-Linux-NFSD-7.3.6/](./165-P3-Linux-NFSD-7.3.6/) |
+| 166 | [166-P3-Linux-LIO-iSCSI-7.3.6/](./166-P3-Linux-LIO-iSCSI-7.3.6/) |
+| 167 | [167-P3-open-iscsi-iSCSI-2.1.13/](./167-P3-open-iscsi-iSCSI-2.1.13/) |
+| 168 | [168-P3-curl-libcurl-POP3-8.23.0/](./168-P3-curl-libcurl-POP3-8.23.0/) |
+| 169 | [169-P3-curl-libcurl-IMAP-8.23.0/](./169-P3-curl-libcurl-IMAP-8.23.0/) |
+| 170 | [170-P3-curl-libcurl-LDAP-8.23.0/](./170-P3-curl-libcurl-LDAP-8.23.0/) |
+| 171 | [171-P3-ncclient-NETCONF-0.7.1/](./171-P3-ncclient-NETCONF-0.7.1/) |
+| 172 | [172-P3-OpenDaylight-NETCONF-v12.0.2/](./172-P3-OpenDaylight-NETCONF-v12.0.2/) |
+| 173 | [173-P3-BIRD-BGP-2.17.1/](./173-P3-BIRD-BGP-2.17.1/) |
+| 174 | [174-P3-GoBGP-BGP-v4.11.0/](./174-P3-GoBGP-BGP-v4.11.0/) |
+| 175 | [175-P3-OpenBGPD-BGP-9.3/](./175-P3-OpenBGPD-BGP-9.3/) |
+| 176 | [176-P3-SNMPpp-SNMP-4.0.2/](./176-P3-SNMPpp-SNMP-4.0.2/) |
+| 177 | [177-P3-SNMP4J-SNMP-3.13.2/](./177-P3-SNMP4J-SNMP-3.13.2/) |
+| 178 | [178-P3-hostapd-RADIUS-2.11/](./178-P3-hostapd-RADIUS-2.11/) |
+| 179 | [179-P3-radcli-RADIUS-2.0.2/](./179-P3-radcli-RADIUS-2.0.2/) |
+| 180 | [180-P3-BIRD-OSPF-2.17.1/](./180-P3-BIRD-OSPF-2.17.1/) |
+| 181 | [181-P3-FRRouting-OSPF-10.7.1/](./181-P3-FRRouting-OSPF-10.7.1/) |
+| 182 | [182-P3-OpenBSD-ospfd-OSPF-8.0/](./182-P3-OpenBSD-ospfd-OSPF-8.0/) |
+| 183 | [183-P3-librdkafka-Kafka-v2.16.0/](./183-P3-librdkafka-Kafka-v2.16.0/) |
+| 184 | [184-P3-go-zookeeper-ZooKeeper-v1.0.4/](./184-P3-go-zookeeper-ZooKeeper-v1.0.4/) |
+| 185 | [185-P3-Kazoo-ZooKeeper-2.11.0/](./185-P3-Kazoo-ZooKeeper-2.11.0/) |
+| 186 | [186-P3-nats.c-NATS-3.15.0/](./186-P3-nats.c-NATS-3.15.0/) |
+| 187 | [187-P3-nats.go-NATS-1.56.0/](./187-P3-nats.go-NATS-1.56.0/) |
+| 188 | [188-P3-FreeTDS-TDS-1.5.22/](./188-P3-FreeTDS-TDS-1.5.22/) |
+| 189 | [189-P3-jTDS-TDS-1.3.3/](./189-P3-jTDS-TDS-1.3.3/) |
+| 190 | [190-P3-Tedious-TDS-20.4.3/](./190-P3-Tedious-TDS-20.4.3/) |
 | 191 | [191-DONE-uftpd-2.17/](./191-DONE-uftpd-2.17/) |
 | 192 | [192-DONE-Asterisk-SIP-23.5.0/](./192-DONE-Asterisk-SIP-23.5.0/) |
 | 193 | [193-DONE-NFS-Ganesha-V9.14/](./193-DONE-NFS-Ganesha-V9.14/) |

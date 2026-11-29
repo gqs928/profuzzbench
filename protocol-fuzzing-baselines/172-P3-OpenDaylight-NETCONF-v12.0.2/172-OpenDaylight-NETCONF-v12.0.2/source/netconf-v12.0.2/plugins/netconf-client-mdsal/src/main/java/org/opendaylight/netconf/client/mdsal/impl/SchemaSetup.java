@@ -1,0 +1,252 @@
+/*
+ * Copyright (c) 2024 PANTHEON.tech, s.r.o. and others.  All rights reserved.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v1.0 which accompanies this distribution,
+ * and is available at http://www.eclipse.org/legal/epl-v10.html
+ */
+package org.opendaylight.netconf.client.mdsal.impl;
+
+import static com.google.common.base.Preconditions.checkState;
+import static java.util.Objects.requireNonNull;
+import static org.opendaylight.yang.gen.v1.urn.opendaylight.netconf.device.rev251205.connection.oper.unavailable.capabilities.UnavailableCapability.FailureReason.MissingSource;
+import static org.opendaylight.yang.gen.v1.urn.opendaylight.netconf.device.rev251205.connection.oper.unavailable.capabilities.UnavailableCapability.FailureReason.UnableToResolve;
+
+import com.google.common.base.Predicates;
+import com.google.common.collect.Collections2;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
+import com.google.common.util.concurrent.FutureCallback;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.MoreExecutors;
+import com.google.common.util.concurrent.SettableFuture;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.opendaylight.netconf.client.mdsal.NetconfDevice.EmptySchemaContextException;
+import org.opendaylight.netconf.client.mdsal.NetconfDeviceCapabilities;
+import org.opendaylight.netconf.client.mdsal.api.NetconfSessionPreferences;
+import org.opendaylight.netconf.client.mdsal.api.RemoteDeviceId;
+import org.opendaylight.yang.gen.v1.urn.opendaylight.netconf.device.rev251205.connection.oper.available.capabilities.AvailableCapabilityBuilder;
+import org.opendaylight.yang.gen.v1.urn.opendaylight.netconf.device.rev251205.connection.oper.unavailable.capabilities.UnavailableCapability.FailureReason;
+import org.opendaylight.yangtools.yang.common.QName;
+import org.opendaylight.yangtools.yang.model.api.EffectiveModelContext;
+import org.opendaylight.yangtools.yang.model.api.source.SourceIdentifier;
+import org.opendaylight.yangtools.yang.model.api.source.YangTextSource;
+import org.opendaylight.yangtools.yang.model.repo.api.EffectiveModelContextFactory;
+import org.opendaylight.yangtools.yang.model.repo.api.MissingSchemaSourceException;
+import org.opendaylight.yangtools.yang.model.repo.api.SchemaRepository;
+import org.opendaylight.yangtools.yang.model.repo.api.SchemaResolutionException;
+import org.opendaylight.yangtools.yang.model.repo.api.SchemaSourceException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * A single resolution attempt which tries to build an {@link EffectiveModelContext} from a set of sources. When
+ * failures occur, it tries to trim the sources required until either succeeds or runs out of sources.
+ *
+ * <p>This class sends get-schema RPCs to a device to fetch all device models. If during this process, RPCs handled by
+ * {@link org.opendaylight.netconf.client.mdsal.api.RpcsTimeoutAndRecoveryHandler} fail, it triggers device
+ * reconnection. This sets {@code reconnectingDevice} flag to {@code true} Setting this flag prevents the building of
+ * the {@link EffectiveModelContext} and interrupts further RPC requests. This is expected, as this class will be
+ * reinitialized upon the next device connection.
+ */
+final class SchemaSetup implements FutureCallback<EffectiveModelContext> {
+    /**
+     * Successful result of a {@link SchemaSetup} run.
+     *
+     * @param modelContext the {@link EffectiveModelContext}
+     * @param sourceToReason the {@link FailureReason}s for exclusion, organized by the source being excluded
+     */
+    @NonNullByDefault
+    record Result(EffectiveModelContext modelContext, ImmutableMap<QName, FailureReason> sourceToReason) {
+        Result {
+            requireNonNull(modelContext);
+            requireNonNull(sourceToReason);
+        }
+
+        NetconfDeviceCapabilities extractCapabilities(final Set<QName> requiredSources,
+                final NetconfSessionPreferences sessionPreferences) {
+            final var filteredQNames = Sets.difference(requiredSources, sourceToReason.keySet());
+
+            return new NetconfDeviceCapabilities(sourceToReason, filteredQNames.stream()
+                .map(capability -> new AvailableCapabilityBuilder()
+                    .setCapability(capability.toString())
+                    .setCapabilityOrigin(sessionPreferences.capabilityOrigin(capability))
+                    .build())
+                .collect(ImmutableSet.toImmutableSet()), sessionPreferences.nonModuleCaps().keySet().stream()
+                .map(capability -> new AvailableCapabilityBuilder()
+                    .setCapability(capability)
+                    .setCapabilityOrigin(sessionPreferences.capabilityOrigin(capability))
+                    .build())
+                .collect(ImmutableSet.toImmutableSet()));
+        }
+    }
+
+    private static final Logger LOG = LoggerFactory.getLogger(SchemaSetup.class);
+
+    private final SettableFuture<SchemaSetup.Result> resultFuture = SettableFuture.create();
+    private final HashMap<QName, FailureReason> unresolvedCapabilities = new HashMap<>();
+    private final RemoteDeviceId deviceId;
+    private final Set<QName> initialRequiredSources;
+    private final SchemaRepository repository;
+    private final EffectiveModelContextFactory contextFactory;
+    private final AtomicBoolean reconnectingDevice = new AtomicBoolean();
+
+    private Collection<SourceIdentifier> requiredSources;
+
+    private SchemaSetup(final SchemaRepository repository, final EffectiveModelContextFactory contextFactory,
+            final RemoteDeviceId deviceId, final Set<QName> initialRequiredSources) {
+        this.repository = requireNonNull(repository);
+        this.contextFactory = requireNonNull(contextFactory);
+        this.deviceId = requireNonNull(deviceId);
+        this.initialRequiredSources = requireNonNull(initialRequiredSources);
+
+        requiredSources = initialRequiredSources.stream().map(SourceIdentifier::ofQName).collect(Collectors.toList());
+
+        final var missingSources = filterMissingSources(requiredSources);
+        addUnresolvedCapabilities(getQNameFromSourceIdentifiers(missingSources), MissingSource);
+        requiredSources.removeAll(missingSources);
+    }
+
+    static ListenableFuture<SchemaSetup.Result> resolve(final SchemaRepository repository,
+            final EffectiveModelContextFactory contextFactory, final RemoteDeviceId deviceId,
+            final Set<QName> requiredSources) {
+        final var instance = new SchemaSetup(repository, contextFactory, deviceId, requiredSources);
+        instance.trySetupSchema();
+        return instance.resultFuture;
+    }
+
+    @Override
+    public void onSuccess(final EffectiveModelContext result) {
+        LOG.debug("{}: Schema context built successfully from {}", deviceId, requiredSources);
+        resultFuture.set(new Result(result, ImmutableMap.copyOf(unresolvedCapabilities)));
+    }
+
+    @Override
+    public void onFailure(final Throwable cause) {
+        // schemaBuilderFuture.checkedGet() throws only SchemaResolutionException
+        // that might be wrapping a MissingSchemaSourceException so we need to look
+        // at the cause of the exception to make sure we don't misinterpret it.
+        if (cause instanceof MissingSchemaSourceException missingSourceException) {
+            requiredSources = handleSchemaSourceException(missingSourceException, MissingSource);
+        } else if (cause instanceof SchemaResolutionException schemaResolutionException) {
+            requiredSources = handleSchemaSourceException(schemaResolutionException, UnableToResolve);
+        } else {
+            LOG.debug("Unhandled failure", cause);
+            resultFuture.setException(cause);
+            // No more trying...
+            return;
+        }
+
+        trySetupSchema();
+    }
+
+    private void trySetupSchema() {
+        if (reconnectingDevice.get()) {
+            LOG.debug("{}: Device is reconnecting. Abort schema context build.", deviceId);
+            resultFuture.setException(new EmptySchemaContextException(deviceId + ": Device is reconnecting"));
+        } else if (!requiredSources.isEmpty()) {
+            // Initiate async resolution, drive it back based on the result
+            LOG.trace("{}: Trying to build schema context from {}", deviceId, requiredSources);
+            Futures.addCallback(contextFactory.createEffectiveModelContext(requiredSources), this,
+                MoreExecutors.directExecutor());
+        } else {
+            LOG.debug("{}: no more sources for schema context", deviceId);
+            resultFuture.setException(
+                new EmptySchemaContextException(deviceId + ": No more sources for schema context"));
+        }
+    }
+
+    private List<SourceIdentifier> filterMissingSources(final Collection<SourceIdentifier> origSources) {
+        return origSources.parallelStream()
+            .filter(sourceId -> {
+                try {
+                    if (reconnectingDevice.get()) {
+                        LOG.debug("Skip schema source {} fetch due to device reconnection.", sourceId);
+                        return true;
+                    }
+                    repository.getSchemaSource(sourceId, YangTextSource.class).get();
+                    return false;
+                } catch (InterruptedException | ExecutionException e) {
+                    LOG.debug("Failed to acquire source {}", sourceId, e);
+                    // If the request is cancelled, the device is going to reconnect.
+                    if (!reconnectingDevice.get() && isRequestCancelledException(e)) {
+                        reconnectingDevice.set(true);
+                    }
+                    return true;
+                }
+            })
+            .collect(Collectors.toList());
+    }
+
+    private void addUnresolvedCapabilities(final Collection<QName> capabilities, final FailureReason reason) {
+        for (QName s : capabilities) {
+            unresolvedCapabilities.put(s, reason);
+        }
+    }
+
+    private List<SourceIdentifier> handleSchemaSourceException(final SchemaSourceException exception,
+            final FailureReason reason) {
+        // flawed model - exclude it
+        final var sourceId = exception.sourceId();
+        LOG.warn("{}: Unable to build schema context with reason {}, failed to resolve source {}, will reattempt"
+                + " without it", deviceId, reason, sourceId);
+        LOG.debug("{}: Unable to build schema context with reason {}, failed to resolve source {}, will reattempt"
+                + " without it", deviceId, reason, sourceId, exception);
+        final var qNameOfMissingSource = getQNameFromSourceIdentifiers(List.of(sourceId));
+        addUnresolvedCapabilities(qNameOfMissingSource, reason);
+        return stripUnavailableSource(sourceId);
+    }
+
+    private List<SourceIdentifier> stripUnavailableSource(final SourceIdentifier sourceIdToRemove) {
+        final var tmp = new ArrayList<>(requiredSources);
+        checkState(tmp.remove(sourceIdToRemove), "%s: Trying to remove %s from %s failed", deviceId, sourceIdToRemove,
+            requiredSources);
+        return tmp;
+    }
+
+    private Collection<QName> getQNameFromSourceIdentifiers(final Collection<SourceIdentifier> identifiers) {
+        final Collection<QName> qNames = Collections2.transform(identifiers, this::getQNameFromSourceIdentifier);
+
+        if (qNames.isEmpty()) {
+            LOG.debug("{}: Unable to map any source identifiers to a capability reported by device : {}", deviceId,
+                    identifiers);
+        }
+        return Collections2.filter(qNames, Predicates.notNull());
+    }
+
+    private QName getQNameFromSourceIdentifier(final SourceIdentifier identifier) {
+        // Required sources are all required and provided merged in DeviceSourcesResolver
+        for (final QName qname : initialRequiredSources) {
+            if (!qname.getLocalName().equals(identifier.name().getLocalName())) {
+                continue;
+            }
+
+            if (Objects.equals(identifier.revision(), qname.getModule().revision())) {
+                return qname;
+            }
+        }
+        LOG.warn("Unable to map identifier to a devices reported capability: {} Available: {}", identifier,
+            initialRequiredSources);
+        // return null since we cannot find the QName,
+        // this capability will be removed from required sources and not reported as unresolved-capability
+        return null;
+    }
+
+    private static boolean isRequestCancelledException(final Exception ex) {
+        return ex instanceof ExecutionException executionExc
+            && executionExc.getCause() instanceof MissingSchemaSourceException missExc
+            && missExc.getCause() instanceof CancellationException;
+    }
+}
