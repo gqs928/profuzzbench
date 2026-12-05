@@ -1,0 +1,9 @@
+# Unified run-entry supplement (2026-12-04)
+
+This supplement carries the 175 OpenBGPD entry, the runtime-acceptance workbook and evidence, and verified runner fixes under `support/acceptance-fixes/`. See `support/RUN_ENTRY_SUPPLEMENT_INDEX.csv` for paths and scope.
+
+Runtime acceptance passed for 27–37, 39–44, and 175 (18 of 19 entries). Entry 38 is **FAIL** under the unchanged zero-crash requirement. Its 1,803-second formal run had five SIGSEGVs; after correcting AFLNet's four-byte per-message replay framing, five candidates reproduced crashes on all 15 trials. Kernel records confirmed faults in `libnetconf2.so.5.5.2`, and the recovery hook restarted the target 15 times. Source analysis found null dereferences in `nc_session_cpblt()` and `nc_server_prepare_rpc_err()`. The locked OCI base digest was obtained through a mirror with the same digest. The 90/90 raw queue replay and post-run NETCONF smoke passed, but the confirmed crashes still fail the zero-crash requirement. Fixing the target would create a modified target version and must be tracked separately.
+
+Entry 39 is **PASS**. Its existing 1,801-second formal run recorded 11 AFLNet hang signals and zero crash candidates. The exact OCI index `sha256:811e5001de2f003ca4539b03853d98e1fd79f70bf929393b17a645673f8d5f47` was retrieved through `dockerproxy.net`. The host lacks x86-64-v3 CPU flags, so QEMU user-mode ran the unchanged image and binary. All 11 saved candidates produced connection resets; each was followed by a successful PostgreSQL-wire `SELECT 1`, and the server remained healthy. The final SQL smoke passed.
+
+The workbook records 38 as failed and 39 as complete. Detailed evidence is in `support/RUNTIME-ACCEPTANCE-2026-12-04.md`, `support/38-netopeer2-ACCEPTANCE.md`, `support/39-cockroachdb-ACCEPTANCE.md`, `support/evidence/38-netopeer2-formal-r3/`, and `support/evidence/39-cockroachdb-qemu-recheck-r1/`.
