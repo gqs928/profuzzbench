@@ -11,7 +11,7 @@ bash "$ROOT/start-bgpd.sh"
 python3 "$ROOT/protocol-smoke.py" 1 | tee "$OPENBGPD_OUT/preflight-smoke.tsv"
 command=(
   "$ROOT/tools/afl-fuzz" -n -d -i "$SEEDS" -o "$OPENBGPD_OUT/fuzz"
-  -c "$ROOT/reset-bgpd.sh" -N tcp://127.0.0.1/1179 -P BGP -E -q 3 -s 3 -R -K
+  -c "$ROOT/reset-bgpd.sh" -N tcp://127.0.0.1/1179 -P BGP -E -q 3 -s "${AFLNET_SEED:-3}" -R -K
   -D 100000 -W 250 -w 250000 -m none -t 10000 -- /usr/bin/python3 -c pass
 )
 python3 "$ROOT/campaign-wrapper.py" "$DURATION" "$OPENBGPD_OUT/fuzzer.log" "${command[@]}"

@@ -10,6 +10,8 @@ The 118.6 MB EMQX build tarball exceeds GitHub’s 100 MiB regular-file limit, s
 
 The source workbook, package checksums, original notes, and the expanded extraction manifest are in [the _metadata folder](./_metadata/).
 
+Runtime acceptance evidence for entries 27–44 and 175 is in [_metadata/runtime-acceptance-2026-12-04/](./_metadata/runtime-acceptance-2026-12-04/). The report records 18 PASS entries and one FAIL (entry 38).
+
 | Order | Browse directory |
 |---:|---|
 | 1 | [001-P1-BIND9-DNS-9.20.30/](./001-P1-BIND9-DNS-9.20.30/) |
