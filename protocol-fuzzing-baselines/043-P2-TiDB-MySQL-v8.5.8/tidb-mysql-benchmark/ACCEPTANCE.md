@@ -9,6 +9,15 @@
 
 ## Formal run
 
+### Latest clean formal rerun — 2026-12-04
+
+- The locked TiDB v8.5.8 images completed 1,800 active seconds; the wrapper exited 0. Runtime `/tidb-server -V` reported v8.5.8, commit `8b857efa20363d50a8fa2ea7dd9809a85a61b115`; all three OCI digests are recorded in `results/tidb-30m-2026-12-04-formal-r1/target-version-runtime.txt`.
+- AFLNet recorded 6,452 executions, 309 total response-state paths (301 discovered), 100% stability, 0 crashes, and 0 hangs. The prior `bitmap_cvg=0%` remains a network-state metric, not source coverage.
+- Queue replay covered 309/309 inputs with no connect or send errors and no empty responses. Three resets occurred only after complete MySQL ERR packets. Both historical hang candidates were replayed three times each and returned complete ERR packets without connection, send, or receive errors. A post-replay `SELECT 1` passed.
+- One controlled container `die`/`start` pair occurred through the existing readiness recovery path; the triggering testcase was not retained. The formal AFLNet crash/hang counters remained zero. Cleanup removed the three profile containers and image references; evidence is retained under `results/tidb-30m-2026-12-04-formal-r1/`.
+
+The earlier formal run below remains as historical evidence and is superseded for current formal-run cleanliness by the 2026-12-04 rerun.
+
 - Requested 1,800 active seconds; completed 1,801 active seconds in 1,824 wall seconds, exit status 0.
 - AFLNet recorded 5,247 executions, 283 total response-state paths (275 discovered), 0 variable paths, 100% stability, 0 unique crashes, 2 unique hang candidates and `cycles_done=0` (the first queue cycle did not finish).
 - The successful 60-second preflight recorded 294 executions, 22 paths, 100% stability, 0 crashes and 0 hangs. Before formal fuzzing, a startup attempt exposed two profile issues: TiDB v8.5.8 uses `-P=4000` for the SQL port, and the MySQL response-state adapter needs synthetic initial state 0 because the proxy consumes greeting/authentication. Both were corrected; the parser test asserts state 0 and the fixed preflight passed.

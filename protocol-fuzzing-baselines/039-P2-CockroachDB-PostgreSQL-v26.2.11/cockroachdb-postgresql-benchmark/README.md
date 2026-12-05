@@ -20,3 +20,6 @@ python3 protocol_smoke.py
 After verifying the delivery ZIP and SHA-256, remove the dedicated container and official image with `./stop-server-and-remove-image.sh`.
 
 The shared framework experience library is maintained outside this package.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

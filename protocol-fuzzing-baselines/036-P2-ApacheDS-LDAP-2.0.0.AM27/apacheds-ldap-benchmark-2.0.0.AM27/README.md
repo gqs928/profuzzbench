@@ -7,3 +7,6 @@ The official binary tarball is placed in a minimal Java 21 runtime image. Its de
 Run `generate_seeds.py`, `build-aflnet.sh`, build `profuzzbench-apacheds-ldap:2.0.0.AM27`, start with `start-server.sh`, run `protocol_smoke.py`, then `fuzz.sh [output-directory] [active-seconds]` (default 1,800 seconds). `server.sh` is only a readiness check. `stop-server-and-remove-image.sh` removes only this task's container and image after the package has been verified.
 
 The LDAP adapter splits BER LDAPMessage frames and extracts operation/result states. The fuzzer invokes a static ELF readiness probe while ApacheDS remains a managed persistent service; this avoids passing a shell script to AFLNet's executable check. The truncated BER fixture is excluded from the live corpus. Per-protocol experience is maintained in the shared experience library, not copied into this package.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

@@ -9,3 +9,6 @@ The default formal campaign is 1,800 seconds after the first mutation testcase. 
 - Prosody 13.0.7 source: https://prosody.im/downloads/source/prosody-13.0.7.tar.gz; detached signature is retained under `source/`.
 - AFLNet source commit: `0f51f9edf837c2f3d8f0ea98dc3b6c19b4562732`; SHA-256 and build patches are retained in this package.
 - Ubuntu 24.04 build base is pinned by digest in `Dockerfile`.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

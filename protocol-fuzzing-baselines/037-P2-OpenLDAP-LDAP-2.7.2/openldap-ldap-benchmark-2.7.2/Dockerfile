@@ -8,10 +8,10 @@ ARG OPENLDAP_SHA256=aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b5
 RUN echo "$OPENLDAP_SHA256  /tmp/openldap.tgz" | sha256sum -c - && mkdir -p /build && tar -xzf /tmp/openldap.tgz -C /build && cd /build/openldap-2.7.2 && ./configure --prefix=/opt/openldap --sysconfdir=/opt/openldap/etc --localstatedir=/var --enable-slapd --enable-modules --enable-dynamic --with-tls=openssl --with-cyrus-sasl --enable-mdb --enable-crypt --enable-spasswd && make depend && make -j2 && make install && useradd --system --no-create-home --shell /usr/sbin/nologin openldap && mkdir -p /var/lib/openldap-data /opt/benchmark/configs /opt/benchmark/build && ldconfig /opt/openldap/lib
 COPY configs/slapd.conf /opt/benchmark/configs/slapd.conf
 COPY configs/base.ldif /opt/benchmark/configs/base.ldif
-COPY container-start.sh server.sh fuzz.sh ldap.dict /opt/benchmark/
+COPY container-start.sh server.sh fuzz.sh ldap.dict run.sh /opt/benchmark/
 COPY build/afl-fuzz /opt/benchmark/build/afl-fuzz
 COPY build/ldap-ready-check /opt/benchmark/build/ldap-ready-check
 COPY seeds/ /opt/benchmark/seeds/
-RUN chmod 0755 /opt/benchmark/container-start.sh /opt/benchmark/server.sh /opt/benchmark/fuzz.sh /opt/benchmark/build/afl-fuzz /opt/benchmark/build/ldap-ready-check
+RUN chmod 0755 /opt/benchmark/container-start.sh /opt/benchmark/server.sh /opt/benchmark/fuzz.sh /opt/benchmark/run.sh /opt/benchmark/build/afl-fuzz /opt/benchmark/build/ldap-ready-check
 EXPOSE 3389
 ENTRYPOINT ["/opt/benchmark/container-start.sh"]

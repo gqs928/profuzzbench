@@ -23,7 +23,7 @@ requested_active_seconds=$DURATION
 execution_timeout=15000ms+
 inputs=$ROOT/seeds
 EOF
-setsid "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/postgres.dict" \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT setsid "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/postgres.dict" \
   -o "$OUTDIR" -N tcp://127.0.0.1/26257 -P POSTGRES -E -q 3 -s 3 -R -K \
   -c "$ROOT/server-recover.sh" -D 10000 -W 100 -w 200000 -m none -t 15000+ \
   "$ROOT/build/pgwire-ready-check" >"$OUTDIR/campaign.log" 2>&1 &

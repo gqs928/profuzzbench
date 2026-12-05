@@ -20,3 +20,6 @@ After verifying the independent ZIP and SHA-256, remove the dedicated container 
 ## Formal result
 
 See `ACCEPTANCE.md` and `results/questdb-pgwire-30m/` for the 1,800-second run, final response-state totals, 37-case queue replay, and post-run SQL verification. The replayer's bounded idle-read timeout count is reported separately and is not treated as a target hang.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

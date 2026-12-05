@@ -7,3 +7,6 @@ Target: OpenLDAP 2.7.2, the upstream current Feature Release checked 2026-11-10;
 Run `./build-aflnet.sh`, `./verify-source.sh`, run `./build-image.sh`, then `./start-server.sh`. The build script pins the security.ubuntu.com hostname to the current verified official CDN IPv4; override `OPENLDAP_SECURITY_CDN_IPV4` if that address rotates. Run `python3 protocol_smoke.py` from the host and start the 1,800-second campaign with `docker exec -d openldap-ldap-272 bash /opt/benchmark/fuzz.sh /results/ldap-30m 1800`. Replay with `python3 replay_queue.py results/ldap-30m`. After package and checksum verification, `./stop-server-and-remove-image.sh` removes only this profile's container and image.
 
 No UnbindRequest is used because Unbind has no LDAP response. Truncated BER remains in fixtures, not the live seed corpus. Per-protocol experiences belong in the shared experience library.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

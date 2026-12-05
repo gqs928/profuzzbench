@@ -9,7 +9,7 @@ mkdir -p "$WORK"
 tar -xzf "$ROOT/source/aflnet-0f51f9edf837c2f3d8f0ea98dc3b6c19b4562732.tar.gz" -C "$WORK"
 sed -i 's/\r$//' "$WORK/Makefile" "$WORK/aflnet.h" "$WORK/afl-fuzz.c" "$WORK/afl-replay.c" "$WORK/aflnet-replay.c"
 git -C "$WORK" init -q
-for patch in aflnet-mysql.patch aflnet-dumb-mode-network.patch aflnet-dumb-mode-state-feedback.patch aflnet-graph-close.patch; do
+for patch in aflnet-mysql.patch aflnet-dumb-mode-network.patch aflnet-dumb-mode-state-feedback.patch aflnet-rng-seed.patch aflnet-graph-close.patch; do
   git -C "$WORK" apply --check "$ROOT/$patch"
   git -C "$WORK" apply "$ROOT/$patch"
 done

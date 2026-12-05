@@ -8,7 +8,7 @@ if find "$OUTDIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
   exit 2
 fi
 rm -f /tmp/amqp-aflnet-target-count /tmp/amqp-aflnet-fuzz-active
-/opt/aflnet/afl-fuzz -d -n -i /opt/benchmark/seeds -x /opt/benchmark/amqp.dict \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT /opt/aflnet/afl-fuzz -d -n -i /opt/benchmark/seeds -x /opt/benchmark/amqp.dict \
   -o "$OUTDIR" -N tcp://127.0.0.1/5672 -P AMQP -E -q 3 -s 3 -R -K \
   -D 4000000 -W 1000 -w 500000 -m none -t 10000+ \
   /opt/benchmark/server.sh > "$OUTDIR/campaign.log" 2>&1 &

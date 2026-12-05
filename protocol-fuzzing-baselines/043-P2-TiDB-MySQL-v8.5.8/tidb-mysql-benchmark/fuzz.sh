@@ -24,14 +24,14 @@ requested_active_seconds=$DURATION
 execution_timeout=5000ms+
 inputs=$ROOT/seeds
 EOF
-setsid "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/mysql.dict" \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/mysql.dict" \
   -o "$OUTDIR" -N "tcp://127.0.0.1/$MYSQL_PROXY_PORT" -P MYSQL -E -q 3 -s 3 -R -K \
   -c "$ROOT/server-recover.sh" -D 10000 -W 100 -w 200000 -m none -t 5000+ \
   "$ROOT/build/mysql-ready-check" >"$OUTDIR/campaign.log" 2>&1 &
 fuzz_pid=$!
 wall_start=$(date +%s)
 active_start=""
-trap 'kill -INT -- "-"$fuzz_pid 2>/dev/null || true; wait "$fuzz_pid" 2>/dev/null || true' INT TERM
+trap 'kill -INT "$fuzz_pid" 2>/dev/null || true; wait "$fuzz_pid" 2>/dev/null || true' INT TERM
 while kill -0 "$fuzz_pid" 2>/dev/null; do
   state=$(ps -p "$fuzz_pid" -o stat= 2>/dev/null || true)
   if [[ -z "$state" || "$state" == Z* ]]; then break; fi
@@ -40,10 +40,10 @@ while kill -0 "$fuzz_pid" 2>/dev/null; do
     active_start=$now; printf '%s\n' "$active_start" >"$OUTDIR/campaign-active-started"
   elif [[ -n "$active_start" ]] && (( now - active_start >= DURATION )); then
     printf '%s\n' "$now" >"$OUTDIR/campaign-active-stopped"
-    kill -INT -- "-"$fuzz_pid 2>/dev/null || true; break
+    kill -INT "$fuzz_pid" 2>/dev/null || true; break
   elif [[ -z "$active_start" ]] && (( now - wall_start >= 600 )); then
     echo 'AFLNet did not initialize within 600 seconds' >&2
-    kill -TERM -- "-"$fuzz_pid 2>/dev/null || true; break
+    kill -TERM "$fuzz_pid" 2>/dev/null || true; break
   fi
   sleep 2
 done
@@ -53,14 +53,14 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 state=$(ps -p "$fuzz_pid" -o stat= 2>/dev/null || true)
-if [[ -n "$state" && "$state" != Z* ]]; then kill -TERM -- "-"$fuzz_pid 2>/dev/null || true; fi
+if [[ -n "$state" && "$state" != Z* ]]; then kill -TERM "$fuzz_pid" 2>/dev/null || true; fi
 for _ in $(seq 1 10); do
   state=$(ps -p "$fuzz_pid" -o stat= 2>/dev/null || true)
   if [[ -z "$state" || "$state" == Z* ]]; then break; fi
   sleep 1
 done
 state=$(ps -p "$fuzz_pid" -o stat= 2>/dev/null || true)
-if [[ -n "$state" && "$state" != Z* ]]; then kill -KILL -- "-"$fuzz_pid 2>/dev/null || true; fi
+if [[ -n "$state" && "$state" != Z* ]]; then kill -KILL "$fuzz_pid" 2>/dev/null || true; fi
 set +e
 wait "$fuzz_pid"; status=$?
 set -e

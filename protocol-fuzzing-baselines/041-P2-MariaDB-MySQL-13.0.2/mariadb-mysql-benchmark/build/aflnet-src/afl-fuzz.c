@@ -8807,13 +8807,25 @@ int main(int argc, char** argv) {
 
   struct timeval tv;
   struct timezone tz;
+  char *random_seed_env, *random_seed_end;
+  unsigned long random_seed_value;
 
   SAYF(cCYA "afl-fuzz " cBRI VERSION cRST " by <lcamtuf@google.com>\n");
 
   doc_path = access(DOC_PATH, F_OK) ? "docs" : DOC_PATH;
 
   gettimeofday(&tv, &tz);
-  srandom(tv.tv_sec ^ tv.tv_usec ^ getpid());
+  random_seed_env = getenv("AFLNET_RANDOM_SEED");
+  if (random_seed_env && *random_seed_env) {
+    errno = 0;
+    random_seed_value = strtoul(random_seed_env, &random_seed_end, 10);
+    if (errno || random_seed_end == random_seed_env || *random_seed_end ||
+        random_seed_value > 0xffffffffUL)
+      FATAL("Invalid AFLNET_RANDOM_SEED value");
+    srandom((u32)random_seed_value);
+  } else {
+    srandom(tv.tv_sec ^ tv.tv_usec ^ getpid());
+  }
 
   while ((opt = getopt(argc, argv, "+i:o:f:m:t:T:dnCB:S:M:x:QN:D:W:w:P:KEq:s:RFc:l:")) > 0)
 
@@ -9224,7 +9236,7 @@ int main(int argc, char** argv) {
       u8 skipped_fuzz;
 
       struct queue_entry *selected_seed = NULL;
-      while(!selected_seed || selected_seed->region_count == 0) {
+      while(!stop_soon && (!selected_seed || selected_seed->region_count == 0)) {
         target_state_id = choose_target_state(state_selection_algo);
 
         /* Update favorites based on the selected state */
@@ -9238,6 +9250,8 @@ int main(int argc, char** argv) {
 
         selected_seed = choose_seed(target_state_id, seed_selection_algo);
       }
+
+      if (stop_soon) break;
 
       /* Seek to the selected seed */
       if (selected_seed) {

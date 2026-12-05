@@ -13,6 +13,8 @@ git -C "$WORK" apply --check "$ROOT/aflnet-dumb-mode-network.patch"
 git -C "$WORK" apply "$ROOT/aflnet-dumb-mode-network.patch"
 git -C "$WORK" apply --check "$ROOT/aflnet-dumb-mode-state-feedback.patch"
 git -C "$WORK" apply "$ROOT/aflnet-dumb-mode-state-feedback.patch"
+git -C "$WORK" apply --check "$ROOT/aflnet-rng-seed.patch"
+git -C "$WORK" apply "$ROOT/aflnet-rng-seed.patch"
 cp "$ROOT/ldap_ber_aflnet.c" "$ROOT/graphviz_stub.c" "$ROOT/graphviz_stub.h" "$WORK/"
 python3 "$ROOT/headless-aflnet.py" "$WORK"
 AFL_NO_X86=1 make -C "$WORK" clean

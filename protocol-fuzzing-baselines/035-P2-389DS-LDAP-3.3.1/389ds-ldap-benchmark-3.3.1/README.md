@@ -7,3 +7,6 @@ The target image installs the official Fedora 45 stable Directory Server package
 Build the adapter with `./build-aflnet.sh`, then build `profuzzbench-389ds-ldap:3.3.1` with `docker build -t profuzzbench-389ds-ldap:3.3.1 .`. Start with `./start-server.sh`, run `python3 protocol_smoke.py`, then `docker exec -d 389ds-ldap-331 bash /opt/benchmark/fuzz.sh /results/ldap-30m 1800`. Afterward replay the queue with `python3 replay_queue.py results/ldap-30m`. Once the package ZIP and checksums are verified, `./stop-server-and-remove-image.sh` removes this profile's exact container and image.
 
 The corpus uses anonymous Bind and a RootDSE SearchRequest. No UnbindRequest is used because Unbind has no LDAP response. BER truncation is kept in fixtures, outside the live seed corpus. Per-protocol experience belongs in the shared experience library, not this package.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

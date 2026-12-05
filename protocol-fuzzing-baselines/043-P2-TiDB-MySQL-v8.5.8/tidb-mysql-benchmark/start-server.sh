@@ -16,8 +16,12 @@ for _ in $(seq 1 120); do
   sleep .5
 done
 [[ $pd_ready == 1 ]] || { docker logs --tail 100 "$PD" >&2 || true; exit 1; }
-docker run -d --restart unless-stopped --network host --name "$TIKV" "$TIKV_IMAGE" \
-  --addr=127.0.0.1:20160 --advertise-addr=127.0.0.1:20160 --data-dir=/data/tikv --pd=127.0.0.1:2379 >/dev/null
+TIKV_RESERVE_SPACE=${TIKV_RESERVE_SPACE:-5GiB}
+printf '[storage]\nreserve-space = "%s"\n' "$TIKV_RESERVE_SPACE" >"$ROOT/build/tikv.toml"
+docker run -d --restart unless-stopped --network host --name "$TIKV" \
+  --mount "type=bind,source=$ROOT/build/tikv.toml,target=/tmp/tikv.toml,readonly" "$TIKV_IMAGE" \
+  --addr=127.0.0.1:20160 --advertise-addr=127.0.0.1:20160 --data-dir=/data/tikv \
+  --pd=127.0.0.1:2379 --config=/tmp/tikv.toml >/dev/null
 sleep 8
 docker run -d --restart unless-stopped --network host --name "$TIDB" "$TIDB_IMAGE" \
   --store=tikv --path=127.0.0.1:2379 --host=127.0.0.1 --advertise-address=127.0.0.1 \

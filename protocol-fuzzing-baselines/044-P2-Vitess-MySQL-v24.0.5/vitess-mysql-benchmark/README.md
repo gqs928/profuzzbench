@@ -18,3 +18,6 @@ python3 protocol_smoke.py --port 14002
 ```
 
 The formal run uses a fresh Vitess server and read-oriented `COM_QUERY` corpus. Recovery checks compare vtgate SQL readiness and vtcombo status; only this profile container may be restarted. Replay records each sample's connection, response, close, and timeout outcomes. `ACCEPTANCE.md` records campaign timing, fuzzer counters, post-run smoke, replay, lifecycle events, and limitations. The shared framework experience library remains outside this protocol package.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

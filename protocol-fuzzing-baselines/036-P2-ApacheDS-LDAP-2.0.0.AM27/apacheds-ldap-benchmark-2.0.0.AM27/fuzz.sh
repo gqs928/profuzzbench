@@ -7,7 +7,7 @@ mkdir -p "$OUTDIR"
 if find "$OUTDIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then echo "Output directory is not empty: $OUTDIR" >&2; exit 2; fi
 "$(dirname "$0")/server.sh"
 rm -f /tmp/ldap-aflnet-fuzz-active
-"$ROOT/build/afl-fuzz" -d -n -i "$ROOT/seeds" -o "$OUTDIR" \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT "$ROOT/build/afl-fuzz" -d -n -i "$ROOT/seeds" -o "$OUTDIR" \
   -N tcp://127.0.0.1/10389 -P LDAP -x "$ROOT/ldap.dict" -E -q 3 -s 3 -R -K \
   -D 10000 -W 100 -w 200000 -m none -t 10000+ \
   "$ROOT/build/ldap-ready-check" > "$OUTDIR/campaign.log" 2>&1 &

@@ -24,7 +24,7 @@ requested_active_seconds=$DURATION
 execution_timeout=5000ms+
 inputs=$ROOT/seeds
 EOF
-setsid "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/mysql.dict" \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT setsid "$FUZZER" -d -n -i "$ROOT/seeds" -x "$ROOT/mysql.dict" \
   -o "$OUTDIR" -N "tcp://127.0.0.1/$MYSQL_PROXY_PORT" -P MYSQL -E -q 3 -s 3 -R -K \
   -c "$ROOT/server-recover.sh" -D 10000 -W 100 -w 200000 -m none -t 5000+ \
   "$ROOT/build/mysql-ready-check" >"$OUTDIR/campaign.log" 2>&1 &

@@ -11,7 +11,7 @@ for _ in $(seq 1 120); do
 done
 [[ $ready == 1 ]] || { cat /tmp/artemis-stomp.log; exit 1; }
 rm -f /tmp/stomp-aflnet-fuzz-active
-/opt/aflnet/afl-fuzz -d -n -i /opt/benchmark/seeds -x /opt/benchmark/stomp.dict \
+AFLNET_RANDOM_SEED="${AFLNET_SEED:-3}" env --default-signal=INT /opt/aflnet/afl-fuzz -d -n -i /opt/benchmark/seeds -x /opt/benchmark/stomp.dict \
   -o "$OUTDIR" -N tcp://127.0.0.1/61613 -P STOMP -E -q 3 -s 3 -R -K \
   -D 10000 -W 100 -w 200000 -m none -t 10000+ \
   /opt/benchmark/server.sh > "$OUTDIR/campaign.log" 2>&1 &

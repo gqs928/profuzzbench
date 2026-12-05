@@ -18,3 +18,6 @@ python3 protocol_smoke.py --port 14306
 ```
 
 After verifying this delivery ZIP and its SHA-256, run `./stop-server-and-remove-image.sh` to remove only this profile's container and official image. Shared benchmark framework experience is maintained centrally outside this package.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.

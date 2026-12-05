@@ -15,3 +15,6 @@ docker exec -d rabbitmq-stomp-440 bash /opt/benchmark/fuzz.sh /results/stomp-30m
 The smoke check validates STOMP 1.2 negotiation, queue subscription receipt, and message delivery against RabbitMQ's default `/` virtual host. The `host:/` STOMP header must match that vhost; a different host header selects a different RabbitMQ vhost and requires its own user permissions. The formal campaign runs 1,800 seconds after `fuzzer_stats` appears; replay queue samples with `python3 replay_queue.py results/stomp-30m` after it completes. RabbitMQ starts as an unprivileged container user, the generated `admin/admin` user is scoped to the local test node, and Docker publishes only the STOMP port on host loopback.
 
 The generic-unix release is signed by RabbitMQ's release key; its archive, detached signature, and key are included. `source-lock.json` pins the release, Erlang runtime image digest, and AFLNet source commit. After verifying the delivery ZIP and checksum, run `./stop-server-and-remove-image.sh` to remove this profile's exact container and image.
+
+
+The run seed is supplied through `AFLNET_RANDOM_SEED`; AFLNet's `-s 3` remains the FAVOR seed-selection algorithm.
