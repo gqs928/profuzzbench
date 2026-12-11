@@ -11,3 +11,17 @@
 - **Containers/images:** no container or image was created; Docker daemon was unavailable.
 
 The formal run is not considered sanitizer-clean. No finding here alone establishes production impact or security severity.
+
+## Loopback TCP service-path supplement (2026-12-07)
+
+- **Server:** separately built nginx 1.30.8 from the same official release archive, using the packaged source snapshot and a minimal HTTP/1 static-file configuration on `127.0.0.1`. Build command, version, and configure options are retained in `results/direct-tcp-build.log`.
+- **Driver:** `direct_tcp_fuzz.py` decodes field 1 (`request`) from the upstream OSS-Fuzz `HttpProto` protobuf seeds and generated formal corpus, applies deterministic byte mutations, then sends each HTTP byte stream over a fresh loopback TCP connection. The protobuf `reply` field is not sent to nginx; the real nginx response is collected and status codes are counted.
+- **Short check:** 10 seconds, exactly 100 requests, 26,999 response bytes, 95 HTTP responses (`200`: 4, `400`: 86, `404`: 5), 0 client I/O errors. Nginx started and exited normally.
+- **Thirty-minute service-path run:** 1,800.101 seconds, 78,514 requests, 21,060,501 response bytes, 75,056 HTTP responses, 0 client I/O errors. Statuses: `200`: 5,348; `400`: 65,823; `404`: 3,492; `405`: 279; `501`: 10; `505`: 104. Full server diagnostics and progress are in `results/direct-tcp-formal.log`.
+- **Seed replay:** all 4 original protobuf seeds decoded and sent over TCP; 1,022 response bytes, 4 HTTP responses (`200`: 1, `400`: 1, `404`: 2), 0 client I/O errors.
+- **Scope and findings:** this proves HTTP/1 processing through the actual nginx TCP listener and response path with a deterministic external mutational driver. The standalone server binary is not ASan/UBSan instrumented and the external driver does not receive coverage feedback. The existing fake-connection libFuzzer formal campaign and its UBSan/LSan findings remain separately scoped and unchanged; this supplement does not reclassify them.
+
+
+## Common entry refresh — 2026-12-10
+
+`./run.sh OUTDIR DURATION_SECONDS SEED` with `5 322` exited 0 after 5.056 seconds: 156 requests, 41,459 response bytes, 149 HTTP responses (129 status 400, 10 status 200, 9 status 404, 1 status 405), and zero client I/O errors. Missing static paths yield expected 404 server log entries. The numeric seed is passed to the mutator. Existing 1,800-second service-path formal evidence remains applicable; instrumented OSS-Fuzz UBSan/LSan findings remain separately retained.

@@ -1,0 +1,1 @@
+The first wrapper attempt placed Samba runtime/config/state paths inside this non-ASCII workspace. smbd exited before writing its pid file. The wrapper was corrected to keep runtime state under an ASCII `/tmp` path; the five-second rerun is `results/direct-smb-runner-smoke-r3/` (seed 321) and passed. This first attempt was a path/configuration failure, not a protocol failure.

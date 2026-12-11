@@ -9,3 +9,10 @@ The build uses the release's included libtasn1 and libunistring implementations,
 The 1,801-second formal run completed 360,080 executions (199 exec/s), `cov=15578`, `ft=25507`, 548 new units, and 474 MiB peak RSS. Final corpus replay completed 358 runs; the post-run smoke completed exactly 100 runs and added 12 temporary units. ASan reported nothing. UBSan reported 41 function-pointer type mismatch diagnostics in Nettle generic hash callback paths during the formal run and final replay, and 34 during smoke; these findings are preserved and disclosed in `ACCEPTANCE.md`.
 
 The official GnuTLS and Nettle signatures were verified. Docker was unavailable, so no image or container was created for this item.
+
+A separate loopback TLS 1.3 service entry is documented in `RUN_ENTRY.md`. The five-second direct check passed on 2026-12-08. The prior in-process formal run and its Nettle UBSan findings remain separate; a 30-minute network service-path run remains pending.
+
+
+## Standard direct-drive entry
+
+Run `./run.sh OUTDIR DURATION_SECONDS SEED` to reuse the loopback TLS server profile and capture seed. It builds the ordinary server in a temporary directory when absent; the existing in-process sanitizer profile remains separate. The TLS version, handshake, server counters, and fuzz response summaries are saved under OUTDIR.

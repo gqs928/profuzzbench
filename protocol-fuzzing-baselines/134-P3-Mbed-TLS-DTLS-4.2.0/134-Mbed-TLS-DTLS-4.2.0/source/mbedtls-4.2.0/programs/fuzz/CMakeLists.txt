@@ -54,3 +54,23 @@ foreach(exe IN LISTS executables_no_common_c executables_with_common_c)
     endif()
 
 endforeach()
+
+add_executable(fuzz_dtlsserver_udp
+    fuzz_dtlsserver_udp.c fuzz_dtlsserver_direct.c
+    ${MBEDTLS_DIR}/tf-psa-crypto/programs/fuzz/fuzz_common.c
+    $<TARGET_OBJECTS:mbedtls_test_helpers> $<TARGET_OBJECTS:mbedtls_test>)
+set_base_compile_options(fuzz_dtlsserver_udp)
+target_include_directories(fuzz_dtlsserver_udp PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../framework/tests/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../tf-psa-crypto/programs/fuzz/
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/include)
+if(NOT FUZZINGENGINE_LIB)
+    target_sources(fuzz_dtlsserver_udp PRIVATE ${MBEDTLS_DIR}/tf-psa-crypto/programs/fuzz/fuzz_onefile.c)
+endif()
+if(NOT FUZZINGENGINE_LIB)
+    target_link_libraries(fuzz_dtlsserver_udp ${libs})
+else()
+    target_link_libraries(fuzz_dtlsserver_udp ${libs} FuzzingEngine)
+    set_target_properties(fuzz_dtlsserver_udp PROPERTIES LINKER_LANGUAGE CXX)
+endif()
+add_dependencies(${programs_target} fuzz_dtlsserver_udp)
