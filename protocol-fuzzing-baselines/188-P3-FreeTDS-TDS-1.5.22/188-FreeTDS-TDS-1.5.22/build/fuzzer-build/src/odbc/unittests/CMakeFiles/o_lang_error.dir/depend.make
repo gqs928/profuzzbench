@@ -1,0 +1,2 @@
+# Empty dependencies file for o_lang_error.
+# This may be replaced when dependencies are built.

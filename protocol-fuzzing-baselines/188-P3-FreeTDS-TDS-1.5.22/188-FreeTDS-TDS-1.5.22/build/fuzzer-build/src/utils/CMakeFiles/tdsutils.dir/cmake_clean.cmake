@@ -1,0 +1,41 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/tdsutils.dir/bjoern-utf8.c.o"
+  "CMakeFiles/tdsutils.dir/bjoern-utf8.c.o.d"
+  "CMakeFiles/tdsutils.dir/des.c.o"
+  "CMakeFiles/tdsutils.dir/des.c.o.d"
+  "CMakeFiles/tdsutils.dir/dlist.c.o"
+  "CMakeFiles/tdsutils.dir/dlist.c.o.d"
+  "CMakeFiles/tdsutils.dir/getpassarg.c.o"
+  "CMakeFiles/tdsutils.dir/getpassarg.c.o.d"
+  "CMakeFiles/tdsutils.dir/hmac_md5.c.o"
+  "CMakeFiles/tdsutils.dir/hmac_md5.c.o.d"
+  "CMakeFiles/tdsutils.dir/md4.c.o"
+  "CMakeFiles/tdsutils.dir/md4.c.o.d"
+  "CMakeFiles/tdsutils.dir/md5.c.o"
+  "CMakeFiles/tdsutils.dir/md5.c.o.d"
+  "CMakeFiles/tdsutils.dir/net.c.o"
+  "CMakeFiles/tdsutils.dir/net.c.o.d"
+  "CMakeFiles/tdsutils.dir/path.c.o"
+  "CMakeFiles/tdsutils.dir/path.c.o.d"
+  "CMakeFiles/tdsutils.dir/sleep.c.o"
+  "CMakeFiles/tdsutils.dir/sleep.c.o.d"
+  "CMakeFiles/tdsutils.dir/smp.c.o"
+  "CMakeFiles/tdsutils.dir/smp.c.o.d"
+  "CMakeFiles/tdsutils.dir/strndup.c.o"
+  "CMakeFiles/tdsutils.dir/strndup.c.o.d"
+  "CMakeFiles/tdsutils.dir/tds_cond.c.o"
+  "CMakeFiles/tdsutils.dir/tds_cond.c.o.d"
+  "CMakeFiles/tdsutils.dir/tdsstring.c.o"
+  "CMakeFiles/tdsutils.dir/tdsstring.c.o.d"
+  "CMakeFiles/tdsutils.dir/threadsafe.c.o"
+  "CMakeFiles/tdsutils.dir/threadsafe.c.o.d"
+  "CMakeFiles/tdsutils.dir/win_mutex.c.o"
+  "CMakeFiles/tdsutils.dir/win_mutex.c.o.d"
+  "libtdsutils.a"
+  "libtdsutils.pdb"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang C)
+  include(CMakeFiles/tdsutils.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

@@ -1,34 +1,28 @@
-# Acceptance: Tedious TDS Client Parser
+# Acceptance and recovery status: Tedious 20.4.3
 
-Date: 2026-11-29
+## Target scope
 
-## Locked target
+The harness invokes the production `Parser` exported by `source/package/lib/token/stream-parser.js`, with input bytes supplied directly to the TDS token-stream parser. This covers token dispatch and token-specific response parsing. It does not include TDS packet framing, a live SQL Server connection, LOGIN7, or client session state.
 
-- Implementation: Tedious 20.4.3, current latest stable package checked at npm on 2026-11-29.
-- Runtime: Node.js 24.22.3; Jazzer.js 4.0.0; `@jazzer.js/core` lock and dependency tree are in `package-lock.json`.
-- Source: `source/tedious-20.4.3.tgz`; SHA-512 `8af1fedc28da814d9f9ddad47aa2ac587e67f123a1ca7ef84586132fc463720cffe126efaa38ffcdc8399a94c098e6275f1af4fb9f6741286fd0732631a49064`.
+## Source recovery
 
-## Profile
+The numbered package and source directory were absent locally. The official npm registry metadata and tarball for `tedious@20.4.3` were recovered on 2026-12-09. Its npm SHA-1 and SHA-512 integrity are preserved in `source-lock.json`; the archive SHA-256 and package file hashes are recorded there too. Jazzer.js 4.0.0 and the Tedious runtime dependency graph are locked in `pnpm-lock.yaml`.
 
-The harness invokes Tedious' production `lib/token/stream-parser` in process and divides each input into small chunks to exercise incremental parsing. It covers TDS response tokens; it does not cover packet framing, a SQL Server connection, login/session state, or network behavior. Jazzer `cov` and `ft` are engine feedback counters, not source line coverage. This JavaScript profile does not claim ASan/UBSan coverage.
+## Short direct-parser checks (2026-12-09)
 
-## Results
+- A valid DONE token was passed through the production parser without error.
+- Fresh Jazzer check with the four diagnostic seeds reached `Parser.end()` and threw `Error: unexpected end of data` on the truncated ERROR token. It executed 2 units, retained the exact crashing input under `results/direct-drive-short-20261209/artifacts/`, and exited 77.
+- A fresh run with only the valid DONE seed mutated it to a one-byte unknown token, reached `Parser.readToken()`, retained the sample under `results/direct-drive-valid-seed-short-20261209/artifacts/`, executed 3 units, and exited 77. These parser exceptions are preserved as findings; the short checks are not reported as clean passes.
 
-| Check | Result |
-|---|---|
-| 60-second preflight | 61 seconds; 1,794,770 executions; final `cov=545` / `ft=2784`; peak RSS 423 MiB. |
-| Formal campaign | 1,801 seconds; 30,462,483 executions; 16,914 executions/s; `cov=546` / `ft=3577`; 5,661 new corpus units; peak RSS 407 MiB; exit code 0. |
-| Final corpus | 3,126 physical input files, 619,971 bytes; replay completed 3,127 runs, 0 infrastructure errors, 0 new units. |
-| Finding replay | All 21 retained sample files replayed in independent Node processes; all reproduced. These represent 16 distinct source locations. |
-| Post-run smoke | Jazzer 100-run smoke completed with exit code 0. |
+## Reused historical formal evidence
 
-The 16 distinct unexpected parser exception sites are:
+The surviving acceptance/index summaries report a Tedious 20.4.3 formal run with 3,126 inputs, 3,127 replay executions, a 100-run smoke, 16 unexpected exception sites, and 21 retained samples. That profile targets the same in-process TDS token parser, so its formal campaign is applicable to this parser scope. The original formal log and corpus were not recovered with the missing numbered package; this recovery does not claim to reproduce their raw artifacts. The current short-check exceptions are recorded independently and are not silently equated with specific historical samples.
 
-- `sspi-token-parser.ts`: lines 27, 28, 29, 30, 31, 34, 35, and 36; `RangeError` bounds failures.
-- `fedauth-info-parser.ts`: lines 14, 18, 21, and 24; `RangeError` bounds failures.
-- `env-change-token-parser.ts`: lines 165, 170, and 171; `RangeError` bounds failures.
-- `value-parser.ts`: line 455; `TypeError` reading `name` from an undefined TVP type.
+## Rebuild
 
-The finding samples are under `results/findings/`; independent replay evidence is `results/formal/finding-replay.log`. Finding counts are exception-site samples, not a claim that there are 16 distinct upstream root causes. Explicit malformed/unsupported-value parser errors are classified as protocol rejection. Tedious' repeated `Unsupported ENVCHANGE type` diagnostic was suppressed and counted: 21,421,934 events during the formal run. A circular-dependency warning from Node was also present at process exit.
+```sh
+./build.sh
+./run.sh OUTDIR DURATION_SECONDS SEED
+```
 
-No Docker image or container was built for this profile.
+The entry forwards the requested seed to Jazzer.js and stores its exit code and findings in `OUTDIR`. An exit of 77 with a parser exception is a finding, not a clean pass.
