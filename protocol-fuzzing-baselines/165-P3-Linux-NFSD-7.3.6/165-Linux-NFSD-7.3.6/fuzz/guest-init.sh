@@ -30,16 +30,18 @@ export PATH=/bin:/sbin
 echo NFSD_READY >/dev/console
 mode=fuzz
 duration=1800
+seed=165
 for arg in $(/bin/busybox cat /proc/cmdline); do
 	case "$arg" in
 		nfsd_mode=*) mode=${arg#*=} ;;
 		nfsd_duration=*) duration=${arg#*=} ;;
+		nfsd_seed=*) seed=${arg#*=} ;;
 	esac
 done
 case "$mode" in
 	probe) /bin/kcov_nfsd_fuzzer 5 >/dev/console 2>&1 ;;
 	smoke) /bin/kcov_nfsd_fuzzer --smoke 100 >/dev/console 2>&1 ;;
-	fuzz) /bin/kcov_nfsd_fuzzer "$duration" >/dev/console 2>&1 ;;
+	fuzz) /bin/kcov_nfsd_fuzzer "$duration" "$seed" >/dev/console 2>&1 ;;
 	replay) /bin/kcov_nfsd_fuzzer --replay /mnt/hostshare/nfsd-corpus-final >/dev/console 2>&1 ;;
 	*) echo "invalid NFSD mode: $mode" >/dev/console ;;
 esac

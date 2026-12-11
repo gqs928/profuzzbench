@@ -5,9 +5,10 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 BIN="$ROOT/work/build-shared/Testing/TestFuzzCoreClient"
 export LD_LIBRARY_PATH="$ROOT/work/build-shared/libfreerdp:$ROOT/work/build-shared/winpr/libwinpr:$ROOT/work/build-shared/client/common:$ROOT/work/sysroot/usr/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu"
 export WLOG_LEVEL=OFF
+export FREERDP_DIRECT_TCP=1
 cd "$ROOT"
 
 mkdir -p results/smoke-corpus
 cp seeds/*.bin results/smoke-corpus/
 "$BIN" results/smoke-corpus -- -runs=100 -max_len=65536 -timeout=5 \
-    -rss_limit_mb=2048 -print_final_stats=1 2>&1 | tee results/post-run-smoke.log
+    -rss_limit_mb=2048 -print_final_stats=1 2>&1 | tee results/direct-tcp-smoke-100-20261208.log

@@ -230,7 +230,11 @@ def main():
     parser.add_argument("--max-corpus", type=int, default=512)
     parser.add_argument("--report-every", type=int, default=100)
     parser.add_argument("--corpus", default="results/corpus")
-    parser.add_argument("--ssh", nargs="+", default=["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-i", "/tmp/164_guest_key", "-p", "2222", "nfsfuzz@127.0.0.1"])
+    parser.add_argument("--ssh", nargs="+", default=[
+        "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+        "-i", os.environ.get("FREEBSD_NFS_SSH_KEY", "/tmp/164_guest_key"),
+        "-p", os.environ.get("FREEBSD_NFS_SSH_PORT", "2222"), "nfsfuzz@127.0.0.1",
+    ])
     args = parser.parse_args()
     raise SystemExit(run(args))
 

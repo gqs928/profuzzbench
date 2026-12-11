@@ -7,3 +7,7 @@
 - **Corpus and smoke:** final corpus replay completed 1,494 executions; post-run smoke completed 100 runs. No crash or sanitizer finding. Evidence: `results/final-corpus-replay/run.log` and `results/postrun-smoke/run.log`.
 - **Preflight:** 60-second run completed 136,499 executions, `cov=10714`, `ft=16064`, and 1,333 new units; no sanitizer finding.
 - **Containers/images:** none created; Docker daemon unavailable.
+
+## Direct entry recheck (2026-12-08)
+
+The unified target entry was rerun for 5 seconds and exited 0: 9,856 executions, `cov=10266`, `ft=13225`, 314 new units, peak RSS 297 MiB. The per-input loopback HTTP peer and response parser are the same harness used by the existing 1,801-second formal run and 1,494-input final replay; no formal campaign was repeated. Evidence: `results/direct-entry-preflight-5s-20261208/`.

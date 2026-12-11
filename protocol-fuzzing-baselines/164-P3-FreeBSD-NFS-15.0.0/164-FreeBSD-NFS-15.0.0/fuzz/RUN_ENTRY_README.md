@@ -1,0 +1,1 @@
+This is the 164 overlay copy of `nfs_dtrace_fuzzer.py`. Its only adaptation is to read the temporary guest SSH key and forwarded SSH port from `FREEBSD_NFS_SSH_KEY` and `FREEBSD_NFS_SSH_PORT`, as set by the adjacent unified `run.sh`. The NFSv3 GETATTR profile and DTrace feedback logic are preserved.

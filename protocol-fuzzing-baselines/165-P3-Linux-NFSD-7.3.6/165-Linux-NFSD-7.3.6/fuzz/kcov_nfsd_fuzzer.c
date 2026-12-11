@@ -402,6 +402,17 @@ int main(int argc, char **argv)
 	if (argc > 2 && !strcmp(argv[1], "--replay"))
 		return replay_directory(argv[2]);
 
+	if (argc > 2) {
+		char *end = NULL;
+		unsigned long long requested_seed = strtoull(argv[2], &end, 10);
+		if (!end || *end || requested_seed > UINT32_MAX) {
+			fprintf(stderr, "seed must be an integer from 0 through %u\n", UINT32_MAX);
+			return 64;
+		}
+		rng = (uint32_t)requested_seed ^ 0x9e3779b9u;
+		if (!rng)
+			rng = 0x6d2b79f5u;
+	}
 	unsigned duration = argc > 1 ? strtoul(argv[1], NULL, 10) : 30;
 	const char *corpus_dir = "/mnt/hostshare/nfsd-corpus";
 	mkdir(corpus_dir, 0755);

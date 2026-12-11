@@ -1,0 +1,49 @@
+
+# Consider dependencies only in project.
+set(CMAKE_DEPENDS_IN_PROJECT_ONLY OFF)
+
+# The set of languages for which implicit dependencies are needed:
+set(CMAKE_DEPENDS_LANGUAGES
+  )
+
+# The set of dependency files which are needed:
+set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/build-shared/winpr/libwinpr/path/test/TestPath.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPath.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPath.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathAllocCanonicalize.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathAllocCanonicalize.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathAllocCanonicalize.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathAllocCombine.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathAllocCombine.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathAllocCombine.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchAddBackslash.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddBackslash.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddBackslash.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchAddBackslashEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddBackslashEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddBackslashEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchAddExtension.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddExtension.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAddExtension.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchAppend.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAppend.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAppend.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchAppendEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAppendEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchAppendEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchCanonicalize.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCanonicalize.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCanonicalize.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchCanonicalizeEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCanonicalizeEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCanonicalizeEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchCombine.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCombine.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCombine.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchCombineEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCombineEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchCombineEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchFindExtension.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchFindExtension.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchFindExtension.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchIsRoot.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchIsRoot.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchIsRoot.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchRemoveBackslash.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveBackslash.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveBackslash.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchRemoveBackslashEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveBackslashEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveBackslashEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchRemoveExtension.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveExtension.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveExtension.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchRemoveFileSpec.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveFileSpec.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRemoveFileSpec.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchRenameExtension.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRenameExtension.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchRenameExtension.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchSkipRoot.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchSkipRoot.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchSkipRoot.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchStripPrefix.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchStripPrefix.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchStripPrefix.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathCchStripToRoot.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchStripToRoot.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathCchStripToRoot.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathIsUNCEx.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathIsUNCEx.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathIsUNCEx.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathMakePath.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathMakePath.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathMakePath.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathRemoveDirectoryRecursive.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathRemoveDirectoryRecursive.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathRemoveDirectoryRecursive.c.o.d"
+  "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/path/test/TestPathShell.c" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathShell.c.o" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/TestPathShell.c.o.d"
+  "" "Testing/TestPath" "gcc" "winpr/libwinpr/path/test/CMakeFiles/TestPath.dir/link.d"
+  )
+
+# Targets to which this target links which contain Fortran sources.
+set(CMAKE_Fortran_TARGET_LINKED_INFO_FILES
+  )
+
+# Targets to which this target links which contain Fortran sources.
+set(CMAKE_Fortran_TARGET_FORWARD_LINKED_INFO_FILES
+  )
+
+# Fortran module output directory.
+set(CMAKE_Fortran_TARGET_MODULE_DIR "")

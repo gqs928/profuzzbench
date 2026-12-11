@@ -1,0 +1,12 @@
+# CMake generated Testfile for 
+# Source directory: /home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test
+# Build directory: /home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/build-verified/winpr/libwinpr/interlocked/test
+# 
+# This file includes the relevant testing commands required for 
+# testing this directory and lists subdirectories to be tested as well.
+add_test(TestInterlockedAccess "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/build-verified/Testing/TestInterlocked" "TestInterlockedAccess")
+set_tests_properties(TestInterlockedAccess PROPERTIES  _BACKTRACE_TRIPLES "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;24;add_test;/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;0;")
+add_test(TestInterlockedSList "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/build-verified/Testing/TestInterlocked" "TestInterlockedSList")
+set_tests_properties(TestInterlockedSList PROPERTIES  _BACKTRACE_TRIPLES "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;24;add_test;/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;0;")
+add_test(TestInterlockedDList "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/build-verified/Testing/TestInterlocked" "TestInterlockedDList")
+set_tests_properties(TestInterlockedDList PROPERTIES  _BACKTRACE_TRIPLES "/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;24;add_test;/home/kali/Documents/ChatGPT/模糊测试/deliverables/12-protocol-baselines-2026-11-03-framework/162-FreeRDP-RDP-3.33.1/work/git-source-verified/winpr/libwinpr/interlocked/test/CMakeLists.txt;0;")

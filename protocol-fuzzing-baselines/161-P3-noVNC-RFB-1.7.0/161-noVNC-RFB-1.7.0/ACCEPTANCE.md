@@ -4,7 +4,7 @@
 
 The pinned noVNC 1.7.0 source is commit `63107bd06d9e1f6136ff21aeda8cd62cbf0d433e`. Jazzer.js 4.0.0 with Node.js 24.22.3 calls the upstream `RFB.prototype._handleMessage` after framing input with `Websock._recvMessage`. The harness initializes the upstream framebuffer decoders and supplies a mocked display.
 
-This is an in-process RFB server-message and decoder baseline. It does not cover the RFB handshake, WebSocket transport, a live VNC server, or state carried across messages. Jazzer `cov` and `ft` are engine feedback counters, not source-line coverage. Native ASan/UBSan do not apply to this JavaScript target.
+The earlier in-process campaign is a separate RFB parser baseline; it does not certify a network path. A new direct-drive profile now establishes an actual RFB 3.8 session over loopback WebSocket before delivering server messages into the production receive callback and `RFB.prototype._handleMessage`. It covers one server message per session, with canvas drawing stubbed; it does not cover a live VNC server or a stateful multi-message framebuffer session. Jazzer `cov` and `ft` are engine feedback counters, not source-line coverage. Native ASan/UBSan do not apply to this JavaScript target.
 
 ## Formal run
 
@@ -33,3 +33,24 @@ The initial interrupted exploration and its growing corpus remain in the working
 - `results/post-run-smoke.log`
 - `results/final-corpus-2026-11-27/`
 - `seeds/initial-SHA256SUMS`
+
+
+## Direct RFB/WebSocket driver formal run (2026-12-08)
+
+The package entry `./run.sh OUTDIR 1800 20261208` completed 1,803 seconds in fork mode. The loopback peer negotiated RFB 3.8 version, None security, SecurityResult, and ServerInit; fuzzed server messages then entered the upstream WebSocket receive path.
+
+| Metric | Result |
+|---|---:|
+| Fuzzer executions | 55,354 |
+| Final engine feedback | `cov=1237`, `ft=1022` |
+| Worker inputs / loopback connections | 54,880 / 54,880 |
+| Fuzz server messages | 54,830 |
+| Production RFB handler calls | 274,349 |
+| Async target exceptions | 0 |
+| Timeout artifacts | 1 |
+| Crash / OOM artifacts | 0 / 0 |
+| Wrapper exit status | 2 (finding-bearing) |
+
+The timeout artifact is `results/direct-rfb-formal-fork-20261208/artifacts/timeout-5337797776190edef9f55f0ae24463a454174102` (20 bytes). Preserve it as a finding; this is not a clean/no-finding pass. Earlier direct-driver exploration also retains the distinct `zlib inflate failed` exception and the `0000d00000` 5-second timeout. Two short checks passed with real WebSocket/RFB exchanges and nonzero production-handler counters. The older in-process formal result above remains independent evidence and was not repeated.
+
+Evidence: `results/direct-rfb-formal-fork-20261208/run.log`, `run-parameters.txt`, `exit-code`, `stats/`, `findings/`, `artifacts/`, and the generated corpus.

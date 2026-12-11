@@ -34,5 +34,14 @@ TARGET=/sys/kernel/config/target/iscsi/iqn.2026-11.local.codex:lio
 /bin/busybox lsmod >/dev/console 2>&1
 
 echo LIO_READY >/dev/console
-/bin/kcov_iscsi_fuzzer 1800 >/dev/console 2>&1
+duration=1800
+seed=166
+for arg in $(/bin/busybox cat /proc/cmdline); do
+	case "$arg" in
+		lio_duration=*) duration=${arg#*=} ;;
+		lio_seed=*) seed=${arg#*=} ;;
+	esac
+done
+/bin/kcov_iscsi_fuzzer "$duration" "$seed" >/dev/console 2>&1
+/bin/busybox poweroff -f
 while :; do /bin/busybox sleep 60; done

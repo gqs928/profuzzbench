@@ -1,0 +1,5 @@
+# Unified run entry — 158
+
+Run `./run.sh OUTDIR DURATION_SECONDS SEED`. It uses the packaged Linux 7.3.6 KCOV/KASAN kernel, syzkaller manager, and rootless QEMU TCG setup. The run starts from the accepted 41-program corpus database and saves manager state, logs, requested parameters, and exit status under `OUTDIR`. A short temporary manager work directory under the user's home keeps QEMU's Unix socket path below the OS limit; it is copied into `OUTDIR` after the manager exits. The requested duration starts when the manager launches `syz-executor`; VM boot and SSH setup are excluded. `STARTUP_TIMEOUT_SECONDS` can set the maximum startup wait (default 300 seconds). A timeout before executor launch exits 124 and is not a successful runtime check.
+
+The `SEED` argument is recorded because this syzkaller manager build does not expose an RNG seed flag. The workload is in-kernel ksmbd reached with SMB2_10 NEGOTIATE over TCP/445. It does not represent broad SMB command or share-operation coverage. No Docker image is used; existing formal acceptance and scope remain in `ACCEPTANCE.md`.

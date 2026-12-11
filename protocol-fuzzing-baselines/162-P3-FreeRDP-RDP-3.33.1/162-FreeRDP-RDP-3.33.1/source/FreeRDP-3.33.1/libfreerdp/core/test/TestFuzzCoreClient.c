@@ -1,10 +1,109 @@
 #include <freerdp/client.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include "../fastpath.h"
 #include "../surface.h"
 #include "../window.h"
 #include "../info.h"
 #include "../multitransport.h"
+
+static int direct_tcp_target = -1;
+static int direct_tcp_peer = -1;
+static unsigned long direct_tcp_connections;
+static unsigned long direct_tcp_packets;
+static unsigned long direct_tcp_errors;
+
+static int transfer_all(int fd, uint8_t* data, size_t length, int sending)
+{
+	size_t done = 0;
+	while (done < length)
+	{
+		ssize_t n = sending ? send(fd, data + done, length - done, 0)
+		                    : recv(fd, data + done, length - done, 0);
+		if (n > 0)
+		{
+			done += (size_t)n;
+			continue;
+		}
+		if ((n < 0) && (errno == EINTR))
+			continue;
+		return -1;
+	}
+	return 0;
+}
+
+static int direct_tcp_init(void)
+{
+	int listener = -1;
+	struct sockaddr_in address = { 0 };
+	socklen_t addressLength = sizeof(address);
+	listener = socket(AF_INET, SOCK_STREAM, 0);
+	if (listener < 0)
+		return -1;
+	address.sin_family = AF_INET;
+	address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	if ((bind(listener, (struct sockaddr*)&address, sizeof(address)) < 0) ||
+	    (listen(listener, 1) < 0) ||
+	    (getsockname(listener, (struct sockaddr*)&address, &addressLength) < 0))
+		goto fail;
+	direct_tcp_target = socket(AF_INET, SOCK_STREAM, 0);
+	if ((direct_tcp_target < 0) ||
+	    (connect(direct_tcp_target, (struct sockaddr*)&address, sizeof(address)) < 0))
+		goto fail;
+	direct_tcp_peer = accept(listener, NULL, NULL);
+	if (direct_tcp_peer < 0)
+		goto fail;
+	close(listener);
+	direct_tcp_connections++;
+	return 0;
+fail:
+	if (listener >= 0)
+		close(listener);
+	if (direct_tcp_target >= 0)
+		close(direct_tcp_target);
+	direct_tcp_target = -1;
+	return -1;
+}
+
+static uint8_t* direct_tcp_roundtrip(const uint8_t* data, size_t size)
+{
+	uint32_t frameLength = htonl((uint32_t)size);
+	uint32_t receivedLength = 0;
+	uint8_t* copy = (uint8_t*)malloc(size ? size : 1);
+	if (!copy)
+		return NULL;
+	if (((direct_tcp_target < 0) && (direct_tcp_init() < 0)) ||
+	    (transfer_all(direct_tcp_peer, (uint8_t*)&frameLength, sizeof(frameLength), 1) < 0) ||
+	    (transfer_all(direct_tcp_peer, (uint8_t*)data, size, 1) < 0) ||
+	    (transfer_all(direct_tcp_target, (uint8_t*)&receivedLength, sizeof(receivedLength), 0) < 0))
+		goto fail;
+	if ((ntohl(receivedLength) != size) ||
+	    (transfer_all(direct_tcp_target, copy, size, 0) < 0))
+		goto fail;
+	direct_tcp_packets++;
+	return copy;
+fail:
+	direct_tcp_errors++;
+	free(copy);
+	return NULL;
+}
+
+static void direct_tcp_report(void)
+{
+	if (getenv("FREERDP_DIRECT_TCP"))
+		fprintf(stderr, "direct_freerdp_tcp connections=%lu packets=%lu transport_errors=%lu\n",
+		        direct_tcp_connections, direct_tcp_packets, direct_tcp_errors);
+	if (direct_tcp_target >= 0)
+		close(direct_tcp_target);
+	if (direct_tcp_peer >= 0)
+		close(direct_tcp_peer);
+}
 
 static BOOL test_client(const uint8_t* Data, size_t Size)
 {
@@ -126,6 +225,21 @@ fail:
 
 int LLVMFuzzerTestOneInput(const uint8_t* Data, size_t Size)
 {
-	test_client(Data, Size);
+	if (getenv("FREERDP_DIRECT_TCP"))
+	{
+		uint8_t* received = direct_tcp_roundtrip(Data, Size);
+		if (received)
+		{
+			test_client(received, Size);
+			free(received);
+		}
+	}
+	else
+		test_client(Data, Size);
 	return 0;
+}
+
+__attribute__((destructor)) static void direct_tcp_finalize(void)
+{
+	direct_tcp_report();
 }
