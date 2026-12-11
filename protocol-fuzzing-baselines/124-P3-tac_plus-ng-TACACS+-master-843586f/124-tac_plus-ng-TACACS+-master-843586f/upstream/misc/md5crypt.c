@@ -1,4 +1,4 @@
-/*	$Id$	*/
+/*	$Id: fb819d4b93653fbfd89a5d2a771c1dc0b2d25fcf $	*/
 
 /*	$OpenBSD: md5crypt.c,v 1.14 2005/08/08 08:05:33 espie Exp $	*/
 
@@ -20,7 +20,7 @@
 #include "misc/mymd5.h"
 #include <string.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: fb819d4b93653fbfd89a5d2a771c1dc0b2d25fcf $";
 
 static unsigned char itoa64[] =	/* 0 ... 63 => ascii - 64 */
     "./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";

@@ -3,14 +3,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: ee27ed810bbb07d74e86d1426a2e3d1e93abf0ee $
  *
  */
 
 #include "headers.h"
 #include <grp.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ee27ed810bbb07d74e86d1426a2e3d1e93abf0ee $";
 
 int get_request_index(struct service_req *cmds, char *cmd)
 {

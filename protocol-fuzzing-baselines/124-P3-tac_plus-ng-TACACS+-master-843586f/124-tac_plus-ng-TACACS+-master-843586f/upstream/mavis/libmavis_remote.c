@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 73a5bce54b7974dd9b8b8b9b92999bfe41c001ec $
  *
  */
 
@@ -53,7 +53,7 @@ struct remote_addr_s;
 #include "mavis.h"
 #include "av_send.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 73a5bce54b7974dd9b8b8b9b92999bfe41c001ec $";
 
 struct remote_addr_s {
     sockaddr_union sa;

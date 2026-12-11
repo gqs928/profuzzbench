@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 3b5f5d6b031caa1b59ae641a1a459e78575a127e $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3b5f5d6b031caa1b59ae641a1a459e78575a127e $";
 
 void h_rnto(struct context *ctx, char *arg)
 {

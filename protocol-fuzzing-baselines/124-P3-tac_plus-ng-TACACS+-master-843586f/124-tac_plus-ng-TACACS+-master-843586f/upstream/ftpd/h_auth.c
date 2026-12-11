@@ -2,7 +2,7 @@
  * h_auth.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 4c64671bea7a612f9671688d294c403c7489bd3f $
  *
  */
 
@@ -11,7 +11,7 @@
 #ifdef WITH_SSL
 #include "misc/ssl_init.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4c64671bea7a612f9671688d294c403c7489bd3f $";
 
 void do_accept_c(struct context *ctx, int cur)
 {

@@ -22,4 +22,12 @@ COMMON=(
 "${CLANG:-clang}" "${COMMON[@]}" -DOPENNTPD_REPLAY \
   "$SRC/src/ntp_msg.c" "$ROOT/fuzz/ntp_msg_fuzzer.c" \
   -o "$BIN/openntpd-ntp-getmsg-replay"
+"${CLANG:-clang}" "${COMMON[@]}" -fsanitize=fuzzer \
+  "$SRC/src/ntp_msg.c" "$ROOT/fuzz/ntp_msg_udp_harness.c" \
+  "$ROOT/fuzz/ntp_msg_udp_fuzzer.c" \
+  -o "$BIN/openntpd-ntp-getmsg-udp-fuzzer"
+"${CLANG:-clang}" "${COMMON[@]}" \
+  "$SRC/src/ntp_msg.c" "$ROOT/fuzz/ntp_msg_udp_harness.c" \
+  "$ROOT/fuzz/ntp_msg_udp_replay.c" \
+  -o "$BIN/openntpd-ntp-getmsg-udp-replay"
 printf 'Built OpenNTPD ntp_getmsg fuzz and replay binaries in %s\n' "$BIN"

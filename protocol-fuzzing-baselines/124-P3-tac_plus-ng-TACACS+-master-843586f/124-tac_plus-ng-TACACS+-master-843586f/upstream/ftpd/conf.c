@@ -4,14 +4,14 @@
  * (C) 2000-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: ace98302f39507e6786c3b411e3222cc7c8dd0c9 $
  *
  */
 
 #include "headers.h"
 
 static const char rcsid[]
-    __attribute__ ((used)) = "$Id$";
+    __attribute__ ((used)) = "$Id: ace98302f39507e6786c3b411e3222cc7c8dd0c9 $";
 
 enum {
     ARG_BOOL = 0, ARG_U_INT, ARG_OCT, ARG_U_LONG, ARG_LONG_LONG, ARG_INT,

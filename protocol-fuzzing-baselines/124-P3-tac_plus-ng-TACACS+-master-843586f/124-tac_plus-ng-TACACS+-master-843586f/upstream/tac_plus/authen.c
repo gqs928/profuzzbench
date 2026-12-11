@@ -81,7 +81,7 @@
 #endif
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 907be5deafbb9116adff448050f5a33b0c863eed $";
 
 struct authen_data {
     u_char *data;

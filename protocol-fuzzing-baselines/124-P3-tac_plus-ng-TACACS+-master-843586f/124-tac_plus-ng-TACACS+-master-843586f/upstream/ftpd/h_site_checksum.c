@@ -3,7 +3,7 @@
  * (C)2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 71e4098b1d87f340b2ecbcbc22aa3d4ba62425a7 $
  *
  */
 
@@ -13,7 +13,7 @@
 #include <openssl/evp.h>
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 71e4098b1d87f340b2ecbcbc22aa3d4ba62425a7 $";
 
 static void md_crc32_update(struct context *ctx, u_char * s, size_t len)
 {

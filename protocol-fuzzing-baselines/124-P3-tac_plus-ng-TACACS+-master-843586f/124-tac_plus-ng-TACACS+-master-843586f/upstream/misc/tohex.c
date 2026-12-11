@@ -3,7 +3,7 @@
  * (C) 2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: e12e24f6db26c7d3be3f2edf1b5ec0a489c0c482 $
  *
  */
 
@@ -11,7 +11,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: e12e24f6db26c7d3be3f2edf1b5ec0a489c0c482 $";
 
 #include "misc/tohex.h"
 

@@ -17,7 +17,7 @@
 #include <unistd.h>
 #include <sysexits.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 883cb000b286d91d48fff02db2daa282b7b9e99d $";
 
 void spawnd_cleanup_internal(struct spawnd_context *ctx, int fd __attribute__((unused)))
 {

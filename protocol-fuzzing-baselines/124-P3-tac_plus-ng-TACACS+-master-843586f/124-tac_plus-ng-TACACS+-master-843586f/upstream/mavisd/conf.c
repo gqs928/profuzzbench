@@ -1,7 +1,7 @@
 /*
  * conf.c (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 687634f7132e145c7a66b0097e201fcf4d50fa9e $
  *
  */
 
@@ -11,7 +11,7 @@
 #include "misc/radix.h"
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 687634f7132e145c7a66b0097e201fcf4d50fa9e $";
 
 struct socket_info {
     struct blowfish_ctx *blowfish;

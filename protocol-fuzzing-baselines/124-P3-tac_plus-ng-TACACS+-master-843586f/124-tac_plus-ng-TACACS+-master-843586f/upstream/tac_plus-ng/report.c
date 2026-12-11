@@ -39,7 +39,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 44f876256a1288244514107048fb33e13d650844 $";
 
 static __inline__ int report_flag_set(tac_session *session, int priority, int level)
 {

@@ -3,7 +3,7 @@
  * (C) 2001 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 7030dfad97321c06e8e87d2054666d6f2711850b $
  *
  */
 
@@ -15,7 +15,7 @@
 #include <ctype.h>
 #include <sys/utsname.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 7030dfad97321c06e8e87d2054666d6f2711850b $";
 
 static char *os = NULL;
 

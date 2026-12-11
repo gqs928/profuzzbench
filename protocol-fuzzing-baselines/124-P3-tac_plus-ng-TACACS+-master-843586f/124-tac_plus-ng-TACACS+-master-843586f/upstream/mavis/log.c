@@ -2,7 +2,7 @@
  * log.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 495d1b16efed2aa507bd03576723c53b0e7efda7 $
  *
  */
 
@@ -16,7 +16,7 @@
 #include "misc/memops.h"
 #include "misc/strops.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 495d1b16efed2aa507bd03576723c53b0e7efda7 $";
 
 static int logopened = 0;
 

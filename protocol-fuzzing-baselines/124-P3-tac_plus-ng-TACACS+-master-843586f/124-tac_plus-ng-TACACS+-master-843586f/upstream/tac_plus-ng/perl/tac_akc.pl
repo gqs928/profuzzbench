@@ -20,7 +20,7 @@
 # }
 #
 
-my $version = '$Id$';
+my $version = '$Id: 1c4a64ba4a57b00b75be4388ccdd7003e520cf6e $';
 
 our $key = "demo";
 our $host = "127.0.0.1";

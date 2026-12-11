@@ -3,7 +3,7 @@
  * (C)1997-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  * 
- * $Id$
+ * $Id: 01cfb6089e9ca5027845630f89c0db9e2d3f23d5 $
  *
  */
 
@@ -16,7 +16,7 @@
 #include "headers.h"
 #include <arpa/telnet.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 01cfb6089e9ca5027845630f89c0db9e2d3f23d5 $";
 
 static void parsecmd(struct context *, int);
 

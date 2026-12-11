@@ -3,13 +3,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 6548292b786ee0f21836db620bf1c459178f9c8f $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 6548292b786ee0f21836db620bf1c459178f9c8f $";
 
 static void getasciisize(struct context *ctx, int cur __attribute__((unused)))
 {

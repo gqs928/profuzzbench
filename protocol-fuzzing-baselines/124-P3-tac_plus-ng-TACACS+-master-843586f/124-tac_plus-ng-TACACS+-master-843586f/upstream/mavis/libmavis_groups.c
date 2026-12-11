@@ -3,7 +3,7 @@
  * (C)2011-2022 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: c3f08379949e98f727cbebd806d9e026ce287748 $
  *
  */
 
@@ -32,7 +32,7 @@
 
 #include <regex.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: c3f08379949e98f727cbebd806d9e026ce287748 $";
 
 
 struct regex_list;

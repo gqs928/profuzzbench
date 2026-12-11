@@ -51,7 +51,7 @@
 #include <openssl/x509_vfy.h>
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: b63e5d960b79a6aa31d940fbf6416e2598ca31cc $";
 
 struct rad_dict *global_rad_dict = NULL;
 

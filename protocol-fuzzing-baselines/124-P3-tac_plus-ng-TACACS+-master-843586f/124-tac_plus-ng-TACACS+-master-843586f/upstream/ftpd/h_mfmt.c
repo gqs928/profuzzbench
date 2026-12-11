@@ -4,13 +4,13 @@
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: af9461abbd0e01997f9b57f41ccb1cc7ca047db4 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: af9461abbd0e01997f9b57f41ccb1cc7ca047db4 $";
 
 void h_mfmt(struct context *ctx, char *arg)
 {

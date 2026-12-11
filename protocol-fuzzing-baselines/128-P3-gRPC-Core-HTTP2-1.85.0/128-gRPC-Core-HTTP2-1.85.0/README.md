@@ -13,3 +13,12 @@ Build, replay, and fuzz commands run through `run-limited.sh`: a low-priority sy
 FuzzTest uses its own structured seed provider and output directory. The upstream `--config=fuzztest` enables ASan and SanitizerCoverage across the target dependency graph except FuzzTest, GoogleTest, and GoogleMock. Its edge/corpus statistics are engine feedback, not source-line coverage. Framework lessons belong in the central `基准化经验库.md`, not in this package.
 
 This host's GNU ld 2.46.50 crashed inside libbfd while linking protobuf's `protoc-gen-cpp`; the scripts use the included LLD 21.1.8 binary instead. The first failed build log is preserved under `results/build-first-attempt-gnu-ld.log`.
+
+## TCP direct-drive supplement
+
+`./build-direct-tcp.sh` builds a separate FuzzTest entry that sends each generated raw input through a loopback TCP client/server pair, then extracts HTTP/2 HEADERS and CONTINUATION frame payloads and calls the same upstream `grpc_core::HPackParser`. Run a bounded preflight with `./run-direct-tcp.sh [output-directory] [seconds]`; the default is five seconds. This is network-delivered input to the HPACK parser and does not claim a complete gRPC RPC session or exercise gRPC Core's normal HTTP/2 transport state machine. The original 1,801-second formal run remains valid evidence for the original in-process structured parser target only. The TCP supplement has its own build binary, counters, preflight evidence, and separate 30-minute campaign because the prior formal run does not cover that path.
+
+
+## Standard direct-drive entry
+
+Use `./run.sh OUTDIR DURATION_SECONDS SEED` for the loopback TCP HPACK parser path. The wrapper builds the direct-TCP target if needed. It records `SEED` in run metadata; the current upstream FuzzTest binary exposes no seed CLI option in this harness, so the runtime controls its own PRNG seed.

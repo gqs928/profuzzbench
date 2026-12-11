@@ -3,14 +3,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: e17192ab8ae1b79916ff29c301f844c12e266a7f $
  *
  */
 
 #include "headers.h"
 #include "misc/version.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: e17192ab8ae1b79916ff29c301f844c12e266a7f $";
 
 static char *subst_delim(char *text, int sub)
 {

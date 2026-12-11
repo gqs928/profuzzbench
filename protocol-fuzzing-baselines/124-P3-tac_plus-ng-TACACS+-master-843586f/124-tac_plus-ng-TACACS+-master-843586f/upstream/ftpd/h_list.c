@@ -2,13 +2,13 @@
  * h_list.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 79f2b6dd95ec5fb7c4c90e19af27a90b24ac1826 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 79f2b6dd95ec5fb7c4c90e19af27a90b24ac1826 $";
 
 static void xlist_done(struct context *ctx, int);
 

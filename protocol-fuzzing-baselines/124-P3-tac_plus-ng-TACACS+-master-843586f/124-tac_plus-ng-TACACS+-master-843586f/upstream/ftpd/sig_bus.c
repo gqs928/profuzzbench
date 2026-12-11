@@ -3,13 +3,13 @@
  * (C)2001-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: ca1969b5bc1ff88bfcb77d4738e33a6219547894 $
  *
  */
 
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ca1969b5bc1ff88bfcb77d4738e33a6219547894 $";
 
 #include "headers.h"
 

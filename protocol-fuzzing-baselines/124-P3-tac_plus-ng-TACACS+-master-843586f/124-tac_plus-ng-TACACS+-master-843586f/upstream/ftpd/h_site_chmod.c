@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 03b5663f9a5e1c61528d92f2bb8b55c5dbfcea1b $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 03b5663f9a5e1c61528d92f2bb8b55c5dbfcea1b $";
 
 void h_site_chmod(struct context *ctx, char *arg)
 {

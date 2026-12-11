@@ -91,7 +91,7 @@
 #include "type6.h"
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a38b552a0f638991f8f0daec53b2a4ceb216dd02 $";
 
 struct in6_cidr {
     struct in6_addr addr;

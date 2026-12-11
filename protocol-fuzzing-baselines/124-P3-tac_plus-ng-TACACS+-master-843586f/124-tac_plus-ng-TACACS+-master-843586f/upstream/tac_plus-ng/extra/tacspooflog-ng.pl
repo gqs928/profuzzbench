@@ -2,7 +2,7 @@
 # tacspooflog.pl
 # (C) 2011-2023 by Marc Huber (Marc.Huber@web.de)
 # License: BSD
-# $Id$
+# $Id: 1e2fe0df017adc8c6f862713bca4636d7eaffa08 $
 
 # The Net::Frame code used below is based on
 # https://metacpan.org/release/GOMOR/Net-Frame-1.21/source/examples/send-recv-udp.pl

@@ -58,7 +58,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 6d50d6fcb26e5eca9b07455ec15f4c15b4ae1dba $";
 
 struct i2s {
     int key;

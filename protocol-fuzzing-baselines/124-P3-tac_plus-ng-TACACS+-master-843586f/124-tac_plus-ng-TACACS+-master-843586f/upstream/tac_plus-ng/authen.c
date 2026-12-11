@@ -87,7 +87,7 @@ OSSL_PROVIDER *ossl_default = NULL;
 
 #define DEBAUTHC session, LOG_DEBUG, DEBUG_AUTHEN_FLAG
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: d38fb5b7fb5273435da5d01fe69aaa7fb262f6a3 $";
 
 static struct log_item *li_user_access_verification = NULL;
 static struct log_item *li_username = NULL;

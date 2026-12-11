@@ -4,13 +4,13 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 9f8db32884bc984b65b4854c31207b9880085348 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 9f8db32884bc984b65b4854c31207b9880085348 $";
 
 void ident_connect_out(struct context *ctx, int cur __attribute__((unused)))
 {

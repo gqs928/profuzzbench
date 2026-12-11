@@ -3,14 +3,14 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 6d679ba5741ea9f22c6b30aff8a1d173b7f539d9 $
  *
  */
 
 #include "headers.h"
 #include <arpa/telnet.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 6d679ba5741ea9f22c6b30aff8a1d173b7f539d9 $";
 
 struct context *new_context(struct io_context *io)
 {

@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 3 ]; then
+    echo "usage: run-campaign.sh SECONDS SEED LABEL" >&2
+    exit 2
+fi
+seconds=$1
+seed=$2
+label=$3
+results_root=${RESULTS_ROOT:-/results}
+campaign_dir="$results_root/$label"
+corpus_dir="$campaign_dir/corpus"
+artifact_dir="$campaign_dir/artifacts"
+mkdir -p "$corpus_dir" "$artifact_dir"
+cp --update=none /opt/chrony-benchmark/seeds/corpus/* "$corpus_dir/"
+
+set +e
+ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:strict_string_checks=1 \
+UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+    /opt/chrony-benchmark/chrony_ntp_packet_fuzz \
+    -max_total_time="$seconds" -seed="$seed" \
+    -max_len=1200 -timeout=5 -rss_limit_mb=2048 -print_final_stats=1 \
+    -artifact_prefix="$artifact_dir/" "$corpus_dir" > "$campaign_dir/fuzzer.log" 2>&1
+fuzz_exit_code=$?
+set -e
+printf '%s\n' "$fuzz_exit_code" > "$campaign_dir/fuzzer-exit-code.txt"
+tail -n 100 "$campaign_dir/fuzzer.log"
+
+set +e
+ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:strict_string_checks=1 \
+UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+    /opt/chrony-benchmark/chrony_ntp_packet_replay "$corpus_dir" \
+    > "$campaign_dir/final-replay.log" 2>&1
+replay_exit_code=$?
+set -e
+printf '%s\n' "$replay_exit_code" > "$campaign_dir/final-replay-exit-code.txt"
+tail -n 80 "$campaign_dir/final-replay.log"
+if [ "$replay_exit_code" -ne 0 ]; then
+    exit "$replay_exit_code"
+fi
+exit "$fuzz_exit_code"

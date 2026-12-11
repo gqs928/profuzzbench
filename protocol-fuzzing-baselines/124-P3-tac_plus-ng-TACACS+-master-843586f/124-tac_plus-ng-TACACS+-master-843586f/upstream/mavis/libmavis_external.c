@@ -3,7 +3,7 @@
  * (C)2001-2015 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  * 
- * $Id$
+ * $Id: d1f323bc6ac4ed5ac8c29868f64d890bc056663b $
  */
 
 #define MAVIS_name "external"
@@ -33,7 +33,7 @@
 #include "misc/io_child.h"
 #include "misc/ostype.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: d1f323bc6ac4ed5ac8c29868f64d890bc056663b $";
 
 #define REAPMAX 30		/* terminated child history table size */
 #define REAPINT 30		/* terminated child interval (seconds) */

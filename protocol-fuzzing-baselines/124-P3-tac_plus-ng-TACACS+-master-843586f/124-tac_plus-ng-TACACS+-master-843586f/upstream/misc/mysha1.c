@@ -2,12 +2,12 @@
  * mysha1.c
   * (C)2026 by Marc Huber <Marc.Huber@web.de>
   *
- * $Id$
+ * $Id: 62bd5010b04700af42987d8e14ab0b260d8548de $
  */
 
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 62bd5010b04700af42987d8e14ab0b260d8548de $";
 
 #include "misc/mysha1.h"
 #if OPENSSL_VERSION_NUMBER < 0x30000000

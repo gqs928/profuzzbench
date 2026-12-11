@@ -4,7 +4,7 @@
  * UNIX domain socket interface for spawnd compliant applications
  * (C)2000-2011 Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 67eeab3fed814a7830df20c3bda31cf4a17da375 $
  *
  */
 
@@ -23,7 +23,7 @@
 
 #include "mavis/mavis.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 67eeab3fed814a7830df20c3bda31cf4a17da375 $";
 
 int scm_send_msg(int sock, struct scm_data *sd, int fd)
 {

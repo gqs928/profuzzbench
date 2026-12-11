@@ -3,13 +3,13 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 5bf455660bbfc047632ac66e4906b85651026af5 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 5bf455660bbfc047632ac66e4906b85651026af5 $";
 
 void connected(struct context *ctx, int cur)
 {

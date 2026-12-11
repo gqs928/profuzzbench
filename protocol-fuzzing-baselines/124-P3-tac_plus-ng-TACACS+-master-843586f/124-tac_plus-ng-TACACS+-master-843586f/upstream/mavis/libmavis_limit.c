@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 4d0b400132429b7d30d4f687ba9e994d5b474687 $
  *
  */
 
@@ -28,7 +28,7 @@
 #include "misc/net.h"
 #include "misc/rb.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4d0b400132429b7d30d4f687ba9e994d5b474687 $";
 
 #define MAVIS_CTX_PRIVATE		\
 	int initialized;		\

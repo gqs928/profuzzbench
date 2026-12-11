@@ -3,7 +3,7 @@
  * (C) 2000 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: dc02a64499719ebaabc4488d7d3ebc13420ea9b8 $
  *
  */
 
@@ -11,7 +11,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: dc02a64499719ebaabc4488d7d3ebc13420ea9b8 $";
 
 #include "misc/md5digest2b64.h"
 

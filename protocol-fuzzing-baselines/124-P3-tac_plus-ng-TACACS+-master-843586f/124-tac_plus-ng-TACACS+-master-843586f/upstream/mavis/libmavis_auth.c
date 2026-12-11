@@ -4,7 +4,7 @@
  * (C) 2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: fa70dc88b822a4b2543da43fb2e3142bee000214 $
  *
  */
 
@@ -21,7 +21,7 @@
 #include "misc/tohex.h"
 #include "misc/base64.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: fa70dc88b822a4b2543da43fb2e3142bee000214 $";
 
 #define CERTAUTH_NOCERT		0
 #define CERTAUTH_CERT		1

@@ -2,7 +2,7 @@
  * quota.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 355aac34f755fea02887cfa2c3b1239f9125d9d4 $
  *
  */
 
@@ -11,7 +11,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 355aac34f755fea02887cfa2c3b1239f9125d9d4 $";
 
 static int lock(int);
 

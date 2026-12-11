@@ -41,7 +41,7 @@
 #include "misc/md5crypt.h"
 #include <utime.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a797aa2b7cdeac95e660693d1f39f028de0d9624 $";
 
 struct mavis_data {
     const char *mavistype;

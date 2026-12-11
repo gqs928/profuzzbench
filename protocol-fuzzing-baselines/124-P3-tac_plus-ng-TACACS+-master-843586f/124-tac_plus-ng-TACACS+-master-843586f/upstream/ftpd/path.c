@@ -4,14 +4,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 33844186e54e87a85bdd60f2fec638a17ee60a42 $
  *
  */
 
 #include "headers.h"
 #include <grp.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 33844186e54e87a85bdd60f2fec638a17ee60a42 $";
 
 char *parsepath(struct context *ctx, char *path)
 {

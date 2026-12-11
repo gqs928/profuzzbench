@@ -3,13 +3,13 @@
  * (C)1997-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: ceef16aee312cb85183f941215edce8708a9a5c4 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ceef16aee312cb85183f941215edce8708a9a5c4 $";
 
 static void cleanup_context(struct context *, int);
 

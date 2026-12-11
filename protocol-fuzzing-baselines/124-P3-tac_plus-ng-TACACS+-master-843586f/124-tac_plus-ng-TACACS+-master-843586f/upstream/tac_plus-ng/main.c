@@ -61,7 +61,7 @@
 #include <openssl/err.h>
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ed05ffaf3334cae8df7f0a38ddca5988bb4983cc $";
 
 struct config config = { 0 };	/* configuration data */
 

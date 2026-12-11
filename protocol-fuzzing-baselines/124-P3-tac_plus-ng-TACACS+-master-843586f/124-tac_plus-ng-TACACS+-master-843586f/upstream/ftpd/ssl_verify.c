@@ -2,7 +2,7 @@
  * ssl_verify.c
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 24c811920e4c1714131782ceed658da84f4ffe49 $
  *
  */
 
@@ -12,7 +12,7 @@
 #include <openssl/ssl.h>
 #include <openssl/x509v3.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 24c811920e4c1714131782ceed658da84f4ffe49 $";
 
 #if OPENSSL_VERSION_NUMBER >= 0x00907000L && !defined(OPENSSL_NO_X509_VERIFY)
 #include "headers.h"

@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id$
+# $Id: 9f0b18e9646597a9e0b954e545d5672947b7a4de $
 #
 # mavis_tacplus_ntlmauth.pl
 # (C)2025 Marc Huber <Marc.Huber@web.de>

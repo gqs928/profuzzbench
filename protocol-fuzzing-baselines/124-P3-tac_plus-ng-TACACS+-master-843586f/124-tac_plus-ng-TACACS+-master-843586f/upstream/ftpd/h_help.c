@@ -4,14 +4,14 @@
  * (C)1998-2022 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: f049e06c5b2ed331978ad3a2be1be1747f91f69b $
  *
  */
 
 #include "headers.h"
 #include "misc/version.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f049e06c5b2ed331978ad3a2be1be1747f91f69b $";
 
 void h_site_help(struct context *ctx, char *arg)
 {

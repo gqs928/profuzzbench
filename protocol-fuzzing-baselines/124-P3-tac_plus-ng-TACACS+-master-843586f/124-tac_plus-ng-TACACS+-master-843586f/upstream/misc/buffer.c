@@ -3,7 +3,7 @@
  * (C)1997-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 63b27bbf8869b8b829065be58be3e0fc01282d63 $
  *
  */
 
@@ -19,7 +19,7 @@
 #include "mavis/debug.h"
 #include "mavis/log.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 63b27bbf8869b8b829065be58be3e0fc01282d63 $";
 
 #ifndef BUFSIZE
 #define BUFSIZE 32768

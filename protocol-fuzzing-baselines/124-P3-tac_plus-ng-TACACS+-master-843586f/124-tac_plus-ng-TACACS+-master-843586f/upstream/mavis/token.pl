@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id$
+# $Id: 153f8c3bd3e792783b3c0f62e3c0946fd298cd0a $
 
 use strict;
 use Digest::MD5 qw(md5_hex);

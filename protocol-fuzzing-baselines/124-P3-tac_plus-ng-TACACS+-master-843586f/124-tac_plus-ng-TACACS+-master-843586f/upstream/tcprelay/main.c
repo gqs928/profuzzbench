@@ -3,7 +3,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: ed31b725d6214b71a077bae9c160a53473459e22 $
  *
  */
 
@@ -15,7 +15,7 @@
 #include "misc/sig_segv.h"
 #include <sys/un.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ed31b725d6214b71a077bae9c160a53473459e22 $";
 
 #ifdef WITH_TLS
 #else

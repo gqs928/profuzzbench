@@ -213,6 +213,7 @@ public class IpNetwork extends Network{
         else
             isa = recipient.getMacAddress().getInetSocketAddress();
         sendPacket(isa, queue.popAll());
+        BACnet4JDirectMetrics.outboundApdusSent.incrementAndGet();
     }
 
     private void sendPacket(InetSocketAddress addr, byte[] data) throws BACnetException {
@@ -236,6 +237,7 @@ public class IpNetwork extends Network{
     		while (!socket.isClosed()) {
     			try {
     				socket.receive(p);
+                    BACnet4JDirectMetrics.udpReceived.incrementAndGet();
     				final ByteQueue queue = new ByteQueue(p.getData(), 0, p.getLength());
     				final OctetString link = new OctetString(p.getAddress().getAddress(), 
     						p.getPort());
@@ -264,6 +266,20 @@ public class IpNetwork extends Network{
         public IncomingMessageExecutor(final Network network, final ByteQueue queue,
         							   final OctetString localFrom) {
             super(network, queue, localFrom);
+        }
+
+        @Override
+        public void run() {
+            BACnet4JDirectMetrics.parserStarted.incrementAndGet();
+            try { super.run(); }
+            finally { BACnet4JDirectMetrics.parserCompleted.incrementAndGet(); }
+        }
+
+        @Override
+        public APDU parseApdu() throws Exception {
+            APDU apdu = super.parseApdu();
+            if (apdu != null) BACnet4JDirectMetrics.apdusParsed.incrementAndGet();
+            return apdu;
         }
 
         @Override

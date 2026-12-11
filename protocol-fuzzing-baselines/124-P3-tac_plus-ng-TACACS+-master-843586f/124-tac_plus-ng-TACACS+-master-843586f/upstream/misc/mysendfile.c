@@ -10,7 +10,7 @@
 #include "misc/sysconf.h"
 #include "misc/mysendfile.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 40014188a7e5e7816cbe406196c6b623aa4132b4 $";
 
 #ifdef WITH_SENDFILE
 

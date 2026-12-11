@@ -3,14 +3,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 23d51d5c98c4ee7798ea73696f1bcbc8821bd13a $
  *
  */
 
 #include "headers.h"
 #include "misc/base64.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 23d51d5c98c4ee7798ea73696f1bcbc8821bd13a $";
 
 static void skipbytes(struct context *ctx, int cur __attribute__((unused)))
 {

@@ -3,13 +3,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 38f13e940cc32b94ef80b949529dd2c49f7b77c8 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 38f13e940cc32b94ef80b949529dd2c49f7b77c8 $";
 
 void parse_decls(struct sym *sym)
 {

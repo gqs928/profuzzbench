@@ -6,7 +6,7 @@
  *
  * general av-pair caching
  *
- * $Id$
+ * $Id: 75bdc439e0a3724baf391ebf93cafeee2d03e487 $
  *
  */
 
@@ -27,7 +27,7 @@
 #include "misc/rb.h"
 #include "misc/crc32.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 75bdc439e0a3724baf391ebf93cafeee2d03e487 $";
 
 #define AVPC_TABLE_SIZE 1
 

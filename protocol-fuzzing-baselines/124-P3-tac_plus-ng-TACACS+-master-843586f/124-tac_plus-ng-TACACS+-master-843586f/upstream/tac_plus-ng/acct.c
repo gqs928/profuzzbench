@@ -58,7 +58,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a87d8ebde695a9617088b0d0077cff8afa9fc2a5 $";
 
 static void do_acct(tac_session *);
 

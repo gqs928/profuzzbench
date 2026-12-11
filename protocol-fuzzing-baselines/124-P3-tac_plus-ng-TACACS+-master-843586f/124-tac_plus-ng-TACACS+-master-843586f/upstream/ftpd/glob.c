@@ -3,13 +3,13 @@
  * (C) 2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 11f0826a876bdd1ce2c15967f8a3e4d9fa4b61a9 $
  *
  */
 
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 11f0826a876bdd1ce2c15967f8a3e4d9fa4b61a9 $";
 
 #include <stdio.h>
 #include <stdlib.h>

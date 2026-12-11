@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: cc5d118b471210d8ee8b5d2c8ff58325144f72b0 $
  *
  */
 
@@ -11,7 +11,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: cc5d118b471210d8ee8b5d2c8ff58325144f72b0 $";
 
 #define __MAIN__
 

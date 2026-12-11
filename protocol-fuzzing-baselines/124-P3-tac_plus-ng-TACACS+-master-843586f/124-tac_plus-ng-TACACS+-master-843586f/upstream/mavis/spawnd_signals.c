@@ -1,7 +1,7 @@
 /*
  * signals.c (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: c6646fbee6310c3ed36b54d9fbbe7c50c59c7263 $
  *
  */
 
@@ -13,7 +13,7 @@
 #include <linux/sockios.h>
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: c6646fbee6310c3ed36b54d9fbbe7c50c59c7263 $";
 
 static sigset_t master_set;
 

@@ -5,11 +5,11 @@
  *
  * Glue code and public interface functions for MAVIS modules.
  *
- * $Id$
+ * $Id: 45337eb418e51f41a72ba3b3857d9fe39341cbb1 $
  *
  */
 
-static const char mavis_glue_rcsid[] __attribute__((used)) = "$Id$";
+static const char mavis_glue_rcsid[] __attribute__((used)) = "$Id: 45337eb418e51f41a72ba3b3857d9fe39341cbb1 $";
 
 #include <stdio.h>
 #include "log.h"

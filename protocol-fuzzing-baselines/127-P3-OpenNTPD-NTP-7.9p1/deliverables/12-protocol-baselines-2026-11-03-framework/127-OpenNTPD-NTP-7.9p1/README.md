@@ -1,11 +1,16 @@
-# OpenNTPD NTP parser benchmark — 7.9p1
+# OpenNTPD 7.9p1 NTP packet parser benchmark
 
-This package targets the official portable OpenNTPD **7.9p1** release. Its source archive, detached signature, release key and signed SHA-256 list are in `upstream/`; the archive SHA-256 is `091eeb3f4e358e28c3ab2ea58f93d7a0b5758a20d7c8a0418e162e9b2c27addc`.
+The target is OpenNTPD's original `ntp_getmsg()` from `src/ntp_msg.c`. Direct-drive inputs travel through a persistent loopback UDP client/server pair and are received using the same fixed buffer size (`NTP_MSGSIZE`, 68 bytes) as upstream `server_dispatch()` in `src/server.c`; the received bytes and returned length then go to `ntp_getmsg()`. The peer receives the parser decision over UDP.
 
-The harness compiles the original `src/ntp_msg.c::ntp_getmsg()` and replaces only logging side effects. The parser accepts exactly 48- or 68-byte records; it does not validate the first byte's NTP version or mode. The target is the direct parser call, not a live daemon. Its network receive path uses a 68-byte buffer; the harness separately caps a directly supplied IPv4 UDP payload at 65,507 bytes so it can test the parser's length gate and classify 65,508-byte inputs as outside the UDP domain. This direct-call boundary is intentionally distinguished from kernel truncation and daemon dispatch.
+The driver records datagrams truncated by the production-shaped 68-byte receive buffer separately from parser accepts/rejects. Inputs larger than the IPv4 UDP payload maximum (65,507 bytes) are classified outside the target and are not sent.
 
-The synthetic corpus covers exact accepted lengths, one-byte length boundaries, version/mode header values, authentication-shaped lengths, and the IPv4 UDP payload ceiling. Fixture basis and hashes are in `seeds/SEED-MANIFEST.json` and `seeds/SHA256SUMS`.
+This validates the UDP ingress and parser portion of the server path. It does not start the OpenNTPD daemon or exercise NTP response construction, peer state, clock synchronization, or external servers.
 
-Rebuild from the official archive with `./fuzz/build.sh`, replay a corpus with `./replay-corpus.py seeds/corpus/*.bin`, and run one formal campaign with `./run-formal.sh [new-results-directory]`. Results and the final corpus are included under `results/`.
+## Build and run
 
-Framework lessons belong in the central `基准化经验库.md`, not in this per-protocol package.
+```sh
+./build.sh
+./run-direct.sh OUTDIR DURATION_SECONDS SEED
+```
+
+The direct campaign retains corpus, UDP ingress counters, logs, sanitizer artifacts, metadata, and replay classification in `OUTDIR`. Scope and results are documented in [UDP-DIRECT-DRIVE-ACCEPTANCE-2026-12-07.md](UDP-DIRECT-DRIVE-ACCEPTANCE-2026-12-07.md). Cross-project lessons are maintained in the parent `基准化经验库.md`.

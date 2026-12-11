@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id$
+# $Id: 913f2e5dd53036f0f372186fc1185a4f33787a1f $
 #
 # mavis_tacplus-ng_ldap2.pl
 # (C)2001-2023 Marc Huber <Marc.Huber@web.de>

@@ -2,7 +2,9 @@
 
 ## Scope
 
-The target runs the upstream BACnet/IP BVLC frame parser, NPDU parser, APDU decoder, and supported service decoders in process. It does not open a UDP socket or exercise device/network lifecycle behavior. `fuzz/BACnet4JFuzzer.java` invokes the same parser implementation used by `IpNetwork.IncomingMessageExecutor`; truncated packet index errors are treated as rejection because the production `IncomingRequestParser.run()` boundary catches them.
+The direct-drive harness starts an upstream `IpNetwork` BACnet/IP UDP listener on loopback and sends each fuzz input as a UDP datagram. The datagrams pass through production BVLC frame parsing, NPDU/APDU decoding, transport dispatch, and service handlers. Counters record UDP receive, parser completion, APDU dispatch, Who-Is handling, and successful outbound APDU sends. The listener emits Who-Is responses as BACnet/IP broadcasts; those are sent to the configured broadcast address, so the harness does not count them as replies on its separate ephemeral client socket.
+
+`fuzz/BACnet4JFuzzer.parser-only.java` preserves the earlier in-process parser harness. Its historical 30-minute result is valid for that parser target, but does not cover the new UDP lifecycle and service-dispatch path. The direct UDP campaign and replay evidence are recorded separately under `results/direct-udp-*`.
 
 ## Locked inputs
 
@@ -17,8 +19,13 @@ The target runs the upstream BACnet/IP BVLC frame parser, NPDU parser, APDU deco
 
 Run `./build.sh` from this directory. The build uses the bundled ECJ compiler with Java 8 source/target compatibility and writes classes to `results/build/classes`.
 
-The baseline runtime is OpenJDK 25. Jazzer instruments BACnet4J and its `org.free.bacnet4j` support classes. The formal command, run parameters, logs, final corpus, replay, and coverage report are recorded under `results/`.
+The baseline runtime is OpenJDK 25. Jazzer instruments BACnet4J and its `org.free.bacnet4j` support classes. Build with `./build.sh`; run the direct UDP target with `./run_fuzz.sh -max_total_time=1800 -max_len=2048 results/direct-udp-formal-30m/corpus`. Run parameters, logs, final corpus, and replay evidence are recorded under `results/`.
 
 ## Initial observation
 
 An initial empty-input smoke surfaced `ArrayIndexOutOfBoundsException` from the upstream queue when called below its production exception boundary. The reproducer and stack are preserved under `results/diagnostics/smoke-empty-input/`. The final target models production truncation rejection narrowly and leaves other runtime exceptions visible to Jazzer.
+
+
+## Standard direct-drive entry
+
+`./run.sh OUTDIR DURATION_SECONDS SEED` reuses the Jazzer UDP service harness. It builds classes if needed, stages the checked-in seeds into a fresh corpus, and saves artifacts and run metadata under OUTDIR.

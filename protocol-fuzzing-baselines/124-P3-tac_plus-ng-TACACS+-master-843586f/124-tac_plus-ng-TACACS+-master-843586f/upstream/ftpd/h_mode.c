@@ -4,14 +4,14 @@
  * (C)2005-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 4112727ee76f571f78b6acd8e249bc251cae6e38 $
  *
  */
 
 #include "headers.h"
 #include <ctype.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4112727ee76f571f78b6acd8e249bc251cae6e38 $";
 
 void h_mode(struct context *ctx, char *arg)
 {

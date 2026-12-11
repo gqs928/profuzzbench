@@ -39,7 +39,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 1d4c518a88a43a8386f3ee3a46653a44ff6e56f4 $";
 
 struct mavis_data {
     char *mavistype;

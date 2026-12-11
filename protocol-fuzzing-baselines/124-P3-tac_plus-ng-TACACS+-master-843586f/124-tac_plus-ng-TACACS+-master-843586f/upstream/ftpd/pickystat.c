@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: a2e88e67145c8ff285e98577f77391616a3b39b9 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a2e88e67145c8ff285e98577f77391616a3b39b9 $";
 
 static int pickystat_one(struct context *ctx, struct stat *st, char *file)
 {

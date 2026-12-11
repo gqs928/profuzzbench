@@ -4,7 +4,7 @@
  * (C)2002-2024 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  * 
- * $Id$
+ * $Id: 662c49b723d2c5d5bccbd13f5f05ba8e0662d34d $
  *
  */
 
@@ -29,7 +29,7 @@
 #include "misc/tohex.h"
 #include "misc/mymd5.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 662c49b723d2c5d5bccbd13f5f05ba8e0662d34d $";
 
 #define MAVIS_CTX_PRIVATE		\
 		char *hashdir;		\

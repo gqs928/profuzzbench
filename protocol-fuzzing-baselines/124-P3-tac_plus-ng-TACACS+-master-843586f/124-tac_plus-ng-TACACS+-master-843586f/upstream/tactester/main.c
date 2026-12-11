@@ -6,7 +6,7 @@
  * (C)2025 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 1c304752ea8528cddbae1d49e39eccf137de7d20 $
  *
  */
 
@@ -20,7 +20,7 @@
 #include "tac_plus-ng/config_radius.h"
 #include <ctype.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 1c304752ea8528cddbae1d49e39eccf137de7d20 $";
 extern int optind, opterr;
 extern char *optarg;
 

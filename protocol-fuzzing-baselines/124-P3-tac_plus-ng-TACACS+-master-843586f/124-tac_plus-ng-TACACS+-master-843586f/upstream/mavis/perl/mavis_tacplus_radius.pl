@@ -4,7 +4,7 @@
 # (C)2001-2021 Marc Huber <Marc.Huber@web.de>
 # All rights reserved.
 #
-# $Id$
+# $Id: 79ef33f7074b745d85f12fb02db6336133576247 $
 #
 # radius passwd backend for libmavis_external.so
 #

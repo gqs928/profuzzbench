@@ -64,7 +64,7 @@
 #endif
 
 #ifndef TACPLUS_FUZZ_VALIDATORS_ONLY
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 9d6b6e99a1a28268d5852439040de85397836e14 $";
 
 static void write_packet(struct context *, tac_pak *);
 static tac_session *new_session(struct context *, tac_pak_hdr *, rad_pak_hdr *);

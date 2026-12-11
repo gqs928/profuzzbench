@@ -4,7 +4,7 @@
  *
  * 32-bit CRC code, POSIX compliant
  *
- * $Id$
+ * $Id: d90aeb67cf674788486d819419f6ac83df0bd567 $
  *
  */
 
@@ -12,7 +12,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: d90aeb67cf674788486d819419f6ac83df0bd567 $";
 
 #include "misc/crc32.h"
 

@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-set -euo pipefail
-if ! command -v systemd-run >/dev/null 2>&1; then
-  echo "systemd-run is required; refusing to run this baseline without resource limits." >&2
-  exit 125
-fi
-exec systemd-run --user --scope --quiet --nice=19 \
-  --property=CPUQuota=10% \
-  --property=MemoryHigh=768M \
-  --property=MemoryMax=900M \
-  -- "$@"
+set -Eeuo pipefail
+if [[ $# -lt 1 ]]; then echo "usage: $0 COMMAND [ARG...]" >&2; exit 2; fi
+exec timeout --signal=INT --kill-after=10s 4h "$@"

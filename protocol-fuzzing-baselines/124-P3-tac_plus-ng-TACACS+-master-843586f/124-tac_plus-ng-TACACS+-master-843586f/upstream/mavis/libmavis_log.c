@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: e89ff28ac341d0ca3479188298f0df2c2cc12313 $
  *
  */
 
@@ -17,7 +17,7 @@
 #include <string.h>
 #include <dlfcn.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: e89ff28ac341d0ca3479188298f0df2c2cc12313 $";
 
 #define HAVE_mavis_parse_in
 static int mavis_parse_in(mavis_ctx * mcx, struct sym *sym)

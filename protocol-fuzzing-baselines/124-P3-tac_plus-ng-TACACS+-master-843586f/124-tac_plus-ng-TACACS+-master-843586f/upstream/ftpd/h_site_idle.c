@@ -4,13 +4,13 @@
  * (C)2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 47877fb8986ffd6b99a4b031976df6be6d1c1fb3 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 47877fb8986ffd6b99a4b031976df6be6d1c1fb3 $";
 
 void h_site_idle(struct context *ctx, char *arg)
 {

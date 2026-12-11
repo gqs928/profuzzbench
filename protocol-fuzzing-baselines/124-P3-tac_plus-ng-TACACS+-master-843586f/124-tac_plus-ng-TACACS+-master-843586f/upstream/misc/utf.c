@@ -6,7 +6,7 @@
  * draft-ietf-ftpext-intl-ftp-06.txt, which later evolved to RFC 2640.
  * (C) 1999 B. Curtin (curtinw@ftm.disa.mil).
  *
- * $Id$
+ * $Id: 4ff45783f4cfa8ee5dcf54f907b4fcfa6424ceb0 $
  *
  */
 
@@ -45,7 +45,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4ff45783f4cfa8ee5dcf54f907b4fcfa6424ceb0 $";
 
 #include "misc/utf.h"
 

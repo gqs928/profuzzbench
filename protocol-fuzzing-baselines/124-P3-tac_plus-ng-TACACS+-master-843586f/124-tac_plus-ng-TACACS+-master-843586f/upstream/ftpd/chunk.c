@@ -3,7 +3,7 @@
  * (C)2001-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 1807bce5957ba472c1c9b54675fff10e91cafe23 $
  *
  */
 
@@ -11,7 +11,7 @@
 #include "misc/sysconf.h"
 
 static const char rcsid[]
-    __attribute__((used)) = "$Id$";
+    __attribute__((used)) = "$Id: 1807bce5957ba472c1c9b54675fff10e91cafe23 $";
 
 int chunk_get(struct context *ctx, off_t * offset)
 {

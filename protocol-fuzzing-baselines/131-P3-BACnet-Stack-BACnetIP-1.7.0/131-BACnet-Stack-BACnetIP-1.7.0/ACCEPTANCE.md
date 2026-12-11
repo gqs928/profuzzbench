@@ -43,3 +43,8 @@ the replay log. No network-state coverage claim is made.
 The initial corpus is three locally authored probes, not an upstream corpus;
 hashes are in `seeds/SHA256SUMS.txt`. The formal run's mutated corpus and crash
 directory are under `results/formal-30m/`.
+
+
+## Direct UDP supplement
+
+The original results above remain the in-process NPDU/APDU profile. A separate loopback BACnet/IP UDP formal campaign and full final-corpus replay are recorded in `ACCEPTANCE-DIRECT-UDP.md`; this new evidence covers the production BIP receive/BVLC decode ingress and router/service-handler path. The historical LeakSanitizer shutdown diagnostic remains separately retained and is not an AddressSanitizer finding from the direct run.

@@ -14,3 +14,18 @@
 | Crashes, hangs, sanitizer findings | `results/formal-1801s/artifacts` empty; 0 ASan/Sanitizer failures or timeouts | Pass |
 
 This target exercises `grpc_core::HPackParser` in-process on serialized `hpack_parser_fuzzer::Msg` inputs with `config_vars` fixed to default empty configuration. It does not exercise live TCP/HTTP2 socket transport, global experiment/tracer/DNS-resolver variations, or end-to-end RPC handshakes.
+
+## TCP direct-drive supplement (separate scope)
+
+| Gate | Evidence | Result |
+|---|---|---|
+| TCP entry build | `./build-direct-tcp.sh`; binary SHA-256 in `results/bin/hpack_parser_tcp_fuzzer.sha256` | Pass |
+| TCP short preflight | `results/direct-tcp-preflight/fuzz.log`, 5-second FuzzTest run: 937 runs, 5,615 edges, corpus 82, exit 0; `DIRECT_TCP_COUNTERS`: 937 connections, 13,139 wire bytes, 11 HTTP/2 frames, 12 HPACK parse calls, 0 socket errors | Pass for network-delivered HPACK parser entry |
+| TCP formal campaign | New 30-minute campaign, separate from the original 1,801-second in-process structured-parser run; see `results/direct-tcp-30min-20261207-run1/` | In progress |
+
+The supplemental entry sends fuzzer-generated raw bytes through loopback TCP, parses complete HTTP/2 HEADERS/CONTINUATION frame boundaries, and supplies header-block payloads to the upstream `HPackParser`. It does not implement a complete gRPC RPC exchange or invoke the normal CHTTP2 transport state machine. Keep the original formal evidence scoped to the original parser target; do not merge the two campaign claims.
+
+
+## Common entry refresh — 2026-12-10
+
+`./run.sh OUTDIR DURATION_SECONDS SEED` was run with `5 128`. The wrapper reused the loopback TCP HPACK entry and completed with exit 0 in 5 seconds: 1,132 TCP connections, 14,647 wire bytes, one complete HTTP/2 frame, one HPACK parse call, and zero socket errors. FuzzTest reports 5,527 edges and 46 retained corpus files. Its runtime generated and printed `FUZZTEST_PRNG_SEED`; the wrapper records the requested numeric seed as metadata because the upstream binary interface does not accept that numeric seed. The existing 1,800-second direct-TCP formal evidence remains applicable; the older in-process profile remains separate.

@@ -2,13 +2,13 @@
  * h_dele.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 417043b05aaa28b0822cef6d99fc2d4b0145f5a5 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 417043b05aaa28b0822cef6d99fc2d4b0145f5a5 $";
 
 void h_dele(struct context *ctx, char *arg)
 {

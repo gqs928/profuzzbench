@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 0547284a82fcbfc10c007bd803d1bc6ef5170a65 $
  *
  */
 
@@ -11,7 +11,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 0547284a82fcbfc10c007bd803d1bc6ef5170a65 $";
 
 #include "mavisd/headers.h"
 #include "misc/memops.h"

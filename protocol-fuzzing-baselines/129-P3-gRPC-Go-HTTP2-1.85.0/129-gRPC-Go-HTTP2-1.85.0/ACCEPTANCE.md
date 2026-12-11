@@ -1,15 +1,23 @@
-# Acceptance record
+# Acceptance record — 129 gRPC-Go HTTP/2
 
-| Gate | Evidence | Result |
-|---|---|---|
-| Current stable implementation | Official gRPC-Go v1.85.0 source archive (`upstream/grpc-go-v1.85.0.tar.gz`, SHA-256 `a799ac1d5ee71ee29379bb751f07f9dec620e0e0e31ad66bf35befdca41c81dd`) | Pass |
-| Parser identity and scope | Upstream `internal/transport/http_util.go` (`decodeMetadataHeader`, `decodeBinHeader`, `decodeTimeout`, `timeoutUnitToDuration`, `decodeGrpcMessage`, `decodeGrpcMessageUnchecked`) via `fuzz/grpc_metadata_fuzz_test.go` | Pass |
-| Build & binary integrity | `./build.sh` with Go 1.26.11 (`GOTOOLCHAIN=local`, `GOMAXPROCS=1`); `results/transport.test` SHA-256 verified | Pass |
-| Deterministic initial corpus | 30 synthetic `go test fuzz v1` fixtures; `seeds/SEED-MANIFEST.json` and `seeds/SHA256SUMS` (30/30) | Pass |
-| Initial seed replay | `python3 replay-corpus.py seeds/corpus/*` (`results/replay-initial.log`): 30/30 fresh-process replay (20 accepted, 10 rejected, 0 infrastructure errors) | Pass |
-| Short preflight | 10s Go fuzz preflight (`results/preflight-10s/fuzz.log`): 6,053 execs, 14 new interesting (total 44), exit 0; separate `-coverprofile` replay verified 1.9% package / 85.7%–100.0% target function statement coverage | Pass |
-| Formal run | 1,801s Go fuzz campaign (`results/formal-1801s/fuzz.log`, 2026-11-25T10:42:23Z to 11:12:33Z): 1,801.195s elapsed, 2,204,179 execs, 170 new interesting (total 200), exit 0, 0 crash artifacts | Pass |
-| Final corpus replay | `python3 replay-corpus.py results/formal-1801s/final-corpus/*` (`results/replay-final.log`): 200/200 fresh-process replay (54 accepted, 146 rejected, 0 infrastructure errors) | Pass |
-| Target-function source coverage | Post-fuzz `go test -run=^FuzzGrpcMetadataAndTimeoutParser$ -coverprofile=coverage.out` (`results/formal-1801s/target-function-coverage.txt`): `decodeBinHeader` 100.0%, `decodeMetadataHeader` 100.0%, `timeoutUnitToDuration` 100.0%, `decodeTimeout` 100.0%, `decodeGrpcMessage` 85.7%, `decodeGrpcMessageUnchecked` 100.0%; package `internal/transport` 1.9% | Pass |
+## Direct path
 
-This target exercises gRPC-Go v1.85.0 metadata/trailer/timeout/message helper parsers in `internal/transport/http_util.go` without running a live HTTP/2 server, HPACK decoder, or RPC transport loop. Package-wide statement coverage (1.9%) reflects the denominator of the entire `internal/transport` package.
+Fuzz bytes are mapped to a valid metadata name/value pair, HPACK-encoded into HTTP/2 HEADERS, sent over loopback TCP, decoded at the receiving peer, and passed to gRPC-Go 1.85.0's `decodeMetadataHeader`, `decodeTimeout`, and `decodeGrpcMessage`. Each fuzz case waits for a target RST_STREAM response before returning.
+
+## Short check
+
+PASS. The independent probe completed 1 TCP connection, 118 client bytes, 2 HTTP/2 frames, 9 parser-helper calls, and 0 socket errors. The 10-second fuzz check processed all 34 packaged baseline inputs, then completed 5,107 executions and found 15 new interesting inputs; exit code 0. The run requested seed is metadata only because Go's native fuzz runner has no RNG-seed option.
+
+## Formal run
+
+The prior parser-only formal run remains preserved under `results/legacy-inprocess-parser-only-1801s`: 1,801 seconds, 2,204,179 executions, and 200/200 parser corpus replays. It was not reused as evidence for this network path because it did not send HTTP/2 frames over TCP.
+
+`direct-tcp-30m-20261207-run1` stopped after 110 seconds and 108,408 executions when the Go build cache exhausted the root filesystem. It is preserved as an incomplete attempt and does not count as acceptance.
+
+`direct-tcp-30m-20261207-run2` completed the requested 1,800 seconds: 1,800.963 seconds, 7,786,847 executions, 197 new interesting inputs, exit 0. The run exported 212 generated inputs; combined with the 34 packaged baseline inputs, the final corpus contains 246 cases.
+
+The final-corpus replay passed against the target package: 246 files, 246 TCP connections, 90,622 client bytes, 492 HTTP/2 frames, 2,214 target parser-helper calls, and 0 socket errors. The replay log reports the test as executed and passing (not “no tests to run”); its coverage profile reports 2.0% of transport-package statements. The independent probe and replay both confirm the loopback HTTP/2 route.
+
+The earlier automated replay attempt in run2 initially reported “no tests to run” because the corpus replay test file had not been copied into the target source tree. That invalid attempt is superseded by the explicit passing replay recorded in `direct-tcp-corpus-replay-exit-code.txt`, `coverage-replay.log`, and `coverage.out`.
+
+The run2 fuzz log has exit code 0 and no panic, crash, timeout, or sanitizer diagnostic. The initial 110-second run1 remains preserved as `INCOMPLETE` and is not counted as acceptance.

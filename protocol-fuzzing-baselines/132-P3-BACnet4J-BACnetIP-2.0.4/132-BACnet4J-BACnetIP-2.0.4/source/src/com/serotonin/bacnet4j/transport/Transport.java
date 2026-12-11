@@ -543,6 +543,7 @@ public class Transport {
             UnconfirmedRequest ur = (UnconfirmedRequest) apdu;
 
             try {
+                com.serotonin.bacnet4j.npdu.ip.BACnet4JDirectMetrics.apdusDispatched.incrementAndGet();
                 ur.getService().handle(localDevice, address, linkService);
             }
             catch (BACnetException e) {

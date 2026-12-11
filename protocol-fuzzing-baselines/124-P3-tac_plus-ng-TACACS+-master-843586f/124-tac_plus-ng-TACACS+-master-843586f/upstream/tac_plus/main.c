@@ -49,7 +49,7 @@
 #include "misc/strops.h"
 #include "mavis/log.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f3e1c6054001b4577a32fc1e7e4f0947d57f8013 $";
 
 struct config config = { 0 };	/* configuration data */
 

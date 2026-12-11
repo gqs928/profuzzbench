@@ -3,7 +3,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 3575f220dde332e4fa1671f594512587d93fafb0 $
  *
  */
 
@@ -22,7 +22,7 @@
 #include <sys/stat.h>
 #include "misc/net.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3575f220dde332e4fa1671f594512587d93fafb0 $";
 
 uint16_t su_get_port(sockaddr_union *sa)
 {

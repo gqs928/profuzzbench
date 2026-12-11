@@ -3,7 +3,7 @@
  * (C) 1996-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 7554611e066e380a44c859091ef3dd58ea5b0d4f $
  *
  */
 
@@ -18,7 +18,7 @@
 #include "misc/net.h"
 #include "misc/radix.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 7554611e066e380a44c859091ef3dd58ea5b0d4f $";
 
 struct radixnode {
     struct radixnode *l;	/* left */

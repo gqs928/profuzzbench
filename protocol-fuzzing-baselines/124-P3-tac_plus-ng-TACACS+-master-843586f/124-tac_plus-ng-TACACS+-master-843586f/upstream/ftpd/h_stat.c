@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 1cfab222b00294705f4fe532089f08f610f65aa5 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 1cfab222b00294705f4fe532089f08f610f65aa5 $";
 
 static void stat_list_done(struct context *ctx)
 {

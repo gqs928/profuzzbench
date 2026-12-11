@@ -40,7 +40,7 @@
 #include "headers.h"
 #include "misc/mymd5.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: d370555c1c0d77ecd91b8dcca8249cdb57249395 $";
 
 struct shellctx {
     u_char digest[MD5_LEN];

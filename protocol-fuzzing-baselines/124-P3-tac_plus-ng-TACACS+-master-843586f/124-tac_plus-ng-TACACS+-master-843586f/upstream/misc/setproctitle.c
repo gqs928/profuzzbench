@@ -5,7 +5,7 @@
  *
  * setproctitle() routines, should work for MacOS and Linux.
  *
- * $Id$
+ * $Id: 82c28f87f44947cba1eb09b89779cb0eb97bd037 $
  *
  */
 
@@ -19,7 +19,7 @@
 #include "misc/strops.h"
 #include "misc/setproctitle.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 82c28f87f44947cba1eb09b89779cb0eb97bd037 $";
 
 #ifdef WANT_SETPROCTITLE
 static char *proctitle;

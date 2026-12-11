@@ -19,7 +19,7 @@ set +e
 ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:strict_string_checks=1 \
 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
     /opt/tac-plus-ng-benchmark/tac_plus_ng_fuzz \
-    -fork=1 -ignore_crashes=1 -max_total_time="$seconds" -seed="$seed" \
+    -max_total_time="$seconds" -seed="$seed" \
     -max_len=65547 -timeout=5 -rss_limit_mb=2048 -print_final_stats=1 \
     -artifact_prefix="$artifact_dir/" "$corpus_dir" > "$campaign_dir/fuzzer.log" 2>&1
 fuzz_exit_code=$?

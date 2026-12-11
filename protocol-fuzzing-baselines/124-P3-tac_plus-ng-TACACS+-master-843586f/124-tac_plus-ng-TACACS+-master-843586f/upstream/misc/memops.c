@@ -3,7 +3,7 @@
  * (C) 2000-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 785139858a94dd7b8c922997a3f74df430714fec $
  *
  */
 

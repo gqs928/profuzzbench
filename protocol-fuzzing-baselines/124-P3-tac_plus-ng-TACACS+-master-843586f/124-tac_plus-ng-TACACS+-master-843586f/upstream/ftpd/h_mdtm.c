@@ -2,13 +2,13 @@
  * h_mdtm.c
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 2663ec0e30f691a033821bdaa1530d912bb3cefe $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 2663ec0e30f691a033821bdaa1530d912bb3cefe $";
 
 void h_mdtm(struct context *ctx, char *arg)
 {

@@ -2,7 +2,7 @@
  * signals.c
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 3c2808271fa97a219937cfe823fdabb186012884 $
  *
  */
 
@@ -10,7 +10,7 @@
 #include <signal.h>
 #include <sysexits.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3c2808271fa97a219937cfe823fdabb186012884 $";
 
 static sigset_t master_set;
 

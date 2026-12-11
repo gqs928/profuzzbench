@@ -4,7 +4,7 @@
  * (C)2003-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 9bc17c067e5288896d2a66abad07d512fda51447 $
  *
  */
 

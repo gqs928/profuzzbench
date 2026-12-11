@@ -2,7 +2,7 @@
  * tokenize.c (C) 2000-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 827c0593c46baf8dd47adca95d4a66a7007e5c7c $
  *
  */
 

@@ -8,13 +8,13 @@
  * RFC 959  (FTP)
  * RFC 1700 (Assigned Numbers)
  *
- * $Id$
+ * $Id: 81f8816a99e84e07c67e7a15ead47e2d1614d8df $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 81f8816a99e84e07c67e7a15ead47e2d1614d8df $";
 
 #define FOOBAR_AF_IP            4	/* IP (IPv4)              */
 #define FOOBAR_AF_ST            5	/* ST Datagram Mode       */

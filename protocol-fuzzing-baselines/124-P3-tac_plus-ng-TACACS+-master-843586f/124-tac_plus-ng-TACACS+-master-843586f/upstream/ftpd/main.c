@@ -4,7 +4,7 @@
  * (C)1996-2022 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: bfb266870e0f663f08f5d0b45523e4055334f4b3 $
  *
  */
 
@@ -17,7 +17,7 @@
 
 #include "misc/sig_segv.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: bfb266870e0f663f08f5d0b45523e4055334f4b3 $";
 
 #ifdef WITH_SSL
 #include "misc/ssl_init.h"

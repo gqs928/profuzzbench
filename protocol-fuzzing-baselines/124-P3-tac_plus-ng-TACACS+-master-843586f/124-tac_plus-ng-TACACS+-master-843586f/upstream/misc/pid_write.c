@@ -3,7 +3,7 @@
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: bb5e917b9341c507199f4c842ea4b177916a2b5c $
  *
  */
 
@@ -19,7 +19,7 @@
 #include <strings.h>
 #include <string.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: bb5e917b9341c507199f4c842ea4b177916a2b5c $";
 
 struct pidfile {
     int fd;

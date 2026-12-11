@@ -2,13 +2,13 @@
  * h_cwd.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 8c7ab5f80775a945fbef88c1e4a3493ac40aec1b $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 8c7ab5f80775a945fbef88c1e4a3493ac40aec1b $";
 
 void h_cwd(struct context *ctx, char *arg)
 {

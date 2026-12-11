@@ -1,33 +1,23 @@
 # tac_plus-ng TACACS+ request-body validator baseline
 
-This package fuzzes the upstream TACACS+ AUTHEN, AUTHOR and ACCOUNTING request-body length validators from tac_plus-ng/packet.c at commit 843586f39e706ccc502a034c013ac7e85d8e9b7f (the verified master HEAD on 2026-11-21). Upstream does not publish a numbered release for this continuously updated branch; the full commit is the version pin.
+This benchmark pins the official `master` snapshot recorded in [UPSTREAM.txt](UPSTREAM.txt). Upstream is continuously updated and does not publish a stable release number, so the full commit SHA is the reproducible version identifier.
 
-The harness calls the original static functions authen_pak_looks_bogus(), author_pak_looks_bogus() and accounting_pak_looks_bogus(). Its input is a post-decryption packet representation containing a fixed TACACS+ header and body. A custom mutator repairs only outer version/type/declared-length fields so changes continue to reach these validators. The harness reproduces the packet allocation shape used by upstream tac_read().
+The fuzzer compiles the exact static request-body length validators from `upstream/tac_plus-ng/packet.c`: `authen_pak_looks_bogus()`, `author_pak_looks_bogus()`, and `accounting_pak_looks_bogus()`. The harness builds a `tac_pak` buffer with the same `sizeof(tac_pak) + datalength` allocation expression used by `tac_read()`, then passes its post-decryption plaintext packet representation to those upstream functions. A custom mutator repairs only the outer fixed header's version, type and declared payload length so mutations continue to reach these body checks and can shrink to short payloads.
 
-The profile covers request-body length validation only. It does not run the event loop, TCP/TLS listener, packet decryption, session state machine, configuration, authentication backend or authorization policy. Results must not be described as end-to-end TACACS+ server coverage.
+Coverage is limited to AUTHEN START/CONT, AUTHOR and ACCT body-length validation. It does not exercise the daemon event loop, TCP/TLS framing, packet decryption, session state, configuration parsing, authentication backends, or command policy. Findings therefore apply to the selected upstream body-validation routines and need confirmation against a running server before being described as an end-to-end daemon issue.
 
-## Results
+## Seeds
 
-- Formal libFuzzer campaign: requested 1,800 seconds; engine recorded 1,837 seconds and 1,229,589,076 executions. Final feedback was cov=48, ft=54; engine and container exit codes were 0.
-- No crash, timeout, OOM or sanitizer finding was recorded. The sanitizer runtime did print a startup warning that the external symbolizer path was unavailable; no finding required symbolization. The empty-artifact explanation and raw logs are under results/formal-30m-master-843586f/.
-- The 36 files in the final corpus all replayed: 15 accepted, 21 rejected, 0 outside the selected target seam, and 0 infrastructure errors. Acceptance means the selected upstream body validator accepted a packet representation; it does not imply successful TACACS+ authentication.
-- Four separately classified short-body boundary probes replayed under ASan/UBSan: all four were rejected, with no finding or infrastructure error.
-- The 10-second preflight ran for 14 engine seconds, 8,153,366 executions, cov=48, ft=53, and exited 0. All 34 preflight corpus files replayed (16 accepted, 18 rejected).
-- cov and ft are libFuzzer feedback counters, not source line or branch coverage.
+`seeds/corpus/` contains synthetic well-sized request bodies and fixed-header-present malformed length cases. `seeds/malformed-boundaries/` holds small body-size triage probes separately, because they are intended to probe whether the upstream validators read their fixed fields before checking the payload length. Every fixture is generated deterministically by `seeds/generate_seeds.py`; [SEED-MANIFEST.tsv](seeds/SEED-MANIFEST.tsv) records expected classification, length, SHA-256 and construction basis. No traffic captures or credentials are used.
 
-## Seeds and source changes
+The layouts follow [RFC 8907](https://www.rfc-editor.org/rfc/rfc8907.html) and the pinned implementation's `upstream/tac_plus-ng/protocol_tacacs.h` definitions. Seed bytes are plaintext at the validator boundary; the harness does not simulate the earlier wire-encryption layer.
 
-The 22 deterministic fixtures in seeds/corpus/ are synthetic TACACS+ request-body layouts and malformed declared-length cases based on RFC 8907 and the pinned upstream structure definitions. The four shorter boundary probes are kept separate under seeds/malformed-boundaries/. The manifest records each fixture's expected class, basis, length and SHA-256. Inputs at this harness seam are plaintext after the upstream packet-decryption layer; no captured traffic or real credentials are included.
+## Running
 
-The only upstream-source patch adds compile-time guards around unrelated packet-writing and event-loop code so the original static validators can be compiled and linked into a small harness. The validators themselves are not copied or rewritten. See patches/fuzz-validator-isolation.patch; upstream/ contains the pinned snapshot with that patch applied.
+Build the pinned image from this directory with `docker build -f Dockerfile -t tac-plus-ng-benchmark:master-843586f .`. `run-host-campaign.sh` starts one CPU-limited, network-isolated target for the requested duration and stores the corpus, sanitizer artifacts, logs and toolchain metadata under `results/`. The campaign uses libFuzzer fork mode with crash continuation so a sanitizer finding does not prevent the requested time budget from being collected; any finding must still be triaged and replayed independently.
 
-## Reproduction
+The protocol experience for the automatic framework belongs in the central [基准化经验库](../基准化经验库.md), not in this per-protocol delivery directory.
 
-Build from this directory:
+## TCP direct-drive update (2026-12-06)
 
-    docker build -f Dockerfile -t tac-plus-ng-benchmark:master-843586f .
-    sh run-host-campaign.sh 1800 20261121 formal-30m-master-843586f
-
-The host runner uses a network-isolated container limited to one CPU and 3 GiB memory. The Dockerfile pins the Ubuntu base image digest; the exact compiler and installed package lock are recorded under results/build-metadata/. Formal and preflight logs, exit codes, final corpus and replay classifications are included.
-
-The framework-oriented protocol experience is maintained only in the central 基准化经验库.md; this protocol package deliberately has no separate experience entry.
+A persistent loopback TCP harness now transports each TACACS+ input to the same instrumented packet validators used by the fuzz profile. The 6-second short check passed with 140 TCP frames. The 1,800-second direct campaign passed with 40,374 TCP frames, 870 accepted packets, `cov=43` / `ft=72`, 94 new units, and successful 59-file replay; no sanitizer finding was recorded. This covers packet validators reached over TCP, not the complete daemon listener or authentication flow. See `TCP-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md`.

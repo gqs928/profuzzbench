@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 485b1fb2fe18f1c9d3aaacd58bdb1d973e717699 $
  *
  */
 
@@ -21,7 +21,7 @@
 #include "mavis.h"
 #include "misc/version.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 485b1fb2fe18f1c9d3aaacd58bdb1d973e717699 $";
 
 extern int optind, opterr;
 extern char *optarg;

@@ -97,7 +97,7 @@
 #include "spawnd_headers.h"
 #include "misc/strops.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 92a99926fc981d2210b65f6d97299447721d4844 $";
 
 struct common_data common_data = { 0 };
 

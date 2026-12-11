@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: f2b67689e8deefd473a369efa6bdfabe08771df1 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f2b67689e8deefd473a369efa6bdfabe08771df1 $";
 
 void h_site_group(struct context *ctx, char *arg)
 {

@@ -31,6 +31,7 @@ import com.serotonin.bacnet4j.obj.BACnetObject;
 import com.serotonin.bacnet4j.type.constructed.Address;
 import com.serotonin.bacnet4j.type.primitive.OctetString;
 import com.serotonin.bacnet4j.type.primitive.UnsignedInteger;
+import com.serotonin.bacnet4j.npdu.ip.BACnet4JDirectMetrics;
 import org.free.bacnet4j.util.ByteQueue;
 
 public class WhoIsRequest extends UnconfirmedRequestService {
@@ -69,6 +70,7 @@ public class WhoIsRequest extends UnconfirmedRequestService {
         // Return the result in a i am message.
         IAmRequest iam = localDevice.getIAm();
         localDevice.sendGlobalBroadcast(iam);
+        BACnet4JDirectMetrics.whoIsHandled.incrementAndGet();
     }
 
     @Override

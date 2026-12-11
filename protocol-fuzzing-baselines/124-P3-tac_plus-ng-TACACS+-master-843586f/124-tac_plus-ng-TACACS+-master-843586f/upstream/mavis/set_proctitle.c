@@ -3,7 +3,7 @@
  * (C) 1999-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 21bd268eac4e92bf00005830330d68a231bbfe39 $
  *
  */
 
@@ -11,7 +11,7 @@
 #include "set_proctitle.h"
 #include "spawnd_headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 21bd268eac4e92bf00005830330d68a231bbfe39 $";
 
 void set_proctitle(int status)
 {

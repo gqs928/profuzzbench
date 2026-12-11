@@ -2,7 +2,7 @@
  * spawnd_main.c
  * (C)2000-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: d8a26d924d6d7422606743d83768fe9fecee23d1 $
  *
  */
 
@@ -36,7 +36,7 @@
 #include <ares_version.h>
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: d8a26d924d6d7422606743d83768fe9fecee23d1 $";
 
 struct spawnd_data spawnd_data = { 0 };	/* configuration data */
 

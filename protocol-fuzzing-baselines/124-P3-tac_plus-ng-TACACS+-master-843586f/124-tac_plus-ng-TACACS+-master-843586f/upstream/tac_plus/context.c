@@ -39,7 +39,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a95fcbc2d2c1c0ea07f064aad349683da0ee670c $";
 
 struct shellctx {
     struct in6_addr nas_address;

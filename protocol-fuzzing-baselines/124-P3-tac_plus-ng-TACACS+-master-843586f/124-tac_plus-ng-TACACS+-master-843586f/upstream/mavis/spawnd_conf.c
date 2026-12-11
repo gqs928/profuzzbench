@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 3871bda9990685806789337c4c9a32b338945a03 $
  *
  */
 
@@ -21,7 +21,7 @@
 #include <openssl/tls1.h>
 #include <openssl/dtls1.h>
 #endif
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3871bda9990685806789337c4c9a32b338945a03 $";
 
 struct acl {
     struct acl *next;

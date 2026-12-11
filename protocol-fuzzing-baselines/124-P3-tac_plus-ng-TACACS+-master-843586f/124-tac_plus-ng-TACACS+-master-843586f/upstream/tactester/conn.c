@@ -6,7 +6,7 @@
  * (C)2025 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: d95456f8531d28f2a90b25b9516e5656d47bd449 $
  *
  */
 

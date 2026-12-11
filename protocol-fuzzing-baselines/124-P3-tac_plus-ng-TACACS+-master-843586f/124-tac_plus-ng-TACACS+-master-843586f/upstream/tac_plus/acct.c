@@ -60,7 +60,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: dde90069199b5acddbb189f4d5b24ebf396cb85d $";
 
 void accounting(tac_session * session, tac_pak_hdr * hdr)
 {

@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 45c8c51732e52d89faaab8db7dd5c2418643f7c5 $
  *
  */
 
@@ -15,7 +15,7 @@
 #include <pwd.h>
 #include <grp.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 45c8c51732e52d89faaab8db7dd5c2418643f7c5 $";
 
 static int list_dir(struct context *, char *, char *);
 static void list_dir_details(struct context *, int);

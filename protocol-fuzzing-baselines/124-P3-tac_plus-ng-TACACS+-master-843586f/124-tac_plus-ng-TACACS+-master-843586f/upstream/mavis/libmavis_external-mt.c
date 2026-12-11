@@ -5,7 +5,7 @@
  * (C)2001-2023 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  * 
- * $Id$
+ * $Id: 4e1c5038bf151b650ed7d8591764366a9364ab4a $
  */
 
 #define MAVIS_name "external-mt"
@@ -35,7 +35,7 @@
 #include "misc/io_child.h"
 #include "misc/ostype.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4e1c5038bf151b650ed7d8591764366a9364ab4a $";
 
 #define REAPMAX 30		/* terminated ctx history table size */
 #define REAPINT 30		/* terminated ctx interval (seconds) */

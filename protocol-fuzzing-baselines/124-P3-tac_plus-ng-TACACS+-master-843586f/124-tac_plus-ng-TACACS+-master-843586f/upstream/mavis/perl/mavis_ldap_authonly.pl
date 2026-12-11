@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id$
+# $Id: ba43770a9404070a270cf5a7e481a30c19a37b30 $
 #
 # mavis_ldap_authonly.pl
 # (C)2001-2010 Marc Huber <Marc.Huber@web.de>

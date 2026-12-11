@@ -2,7 +2,7 @@
 # tacspooflog.pl
 # (C) 2011 by Marc Huber (Marc.Huber@web.de)
 # License: BSD
-# $Id$
+# $Id: 0110a78fa7f22a11de8befcfa833e13502a0ea11 $
 
 use strict;
 

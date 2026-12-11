@@ -6,7 +6,7 @@
  * (C)2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: e192d529098ce194098781b4d67e368e106923e9 $
  *
  */
 
@@ -30,7 +30,7 @@
 #endif
 #include "groups.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: e192d529098ce194098781b4d67e368e106923e9 $";
 
 #define MAVIS_CTX_PRIVATE	\
 	int initialized;	\

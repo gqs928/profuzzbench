@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 69e4c91b986d083a4833be7ad575d51d6c610251 $
  *
  */
 
@@ -19,7 +19,7 @@
 #include <grp.h>
 #include <dlfcn.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 69e4c91b986d083a4833be7ad575d51d6c610251 $";
 
 #define MAVIS_CTX_PRIVATE	\
 	char *asciiftp_file;	\

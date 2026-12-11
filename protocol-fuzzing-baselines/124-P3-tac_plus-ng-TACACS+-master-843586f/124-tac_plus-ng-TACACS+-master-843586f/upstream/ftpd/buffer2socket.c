@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 6612419fc7298e03908bc30193b73e3c504e8a2a $
  *
  */
 
@@ -11,7 +11,7 @@
 #include <sys/uio.h>
 #include "misc/mysendfile.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 6612419fc7298e03908bc30193b73e3c504e8a2a $";
 
 static int calculate_shape(struct context *ctx)
 {

@@ -3,7 +3,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 51beea7ce0705ee72de12636664474814f9cfacb $
  *
  */
 
@@ -12,7 +12,7 @@
 #include <sys/types.h>
 #include "misc/strops.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 51beea7ce0705ee72de12636664474814f9cfacb $";
 
 #include "mavis.h"
 

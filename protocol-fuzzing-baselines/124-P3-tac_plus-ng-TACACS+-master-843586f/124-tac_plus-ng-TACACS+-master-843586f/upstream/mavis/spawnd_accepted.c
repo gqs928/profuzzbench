@@ -4,7 +4,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 9fda78727c4952a9f718ee2111b8d892122679a8 $
  *
  */
 
@@ -15,7 +15,7 @@
 #include <sys/uio.h>
 #include <sysexits.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 9fda78727c4952a9f718ee2111b8d892122679a8 $";
 
 struct track {
 #define MD5_DIGEST_SIZE 16

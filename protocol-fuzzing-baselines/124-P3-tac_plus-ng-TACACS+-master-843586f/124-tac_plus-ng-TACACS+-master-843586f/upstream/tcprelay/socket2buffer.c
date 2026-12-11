@@ -3,14 +3,14 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 8fc71e8bd248eee5863d85910714c4bcb098b3ba $
  *
  */
 
 #include "headers.h"
 #include "misc/io.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 8fc71e8bd248eee5863d85910714c4bcb098b3ba $";
 
 void socket2buffer(struct context *ctx, int cur)
 {

@@ -3,7 +3,7 @@
  * (C)2001-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 45ca76cc435bcda5ab581fcaf02e698f48eb11d9 $
  *
  */
 
@@ -30,7 +30,7 @@
 #include "mavis/log.h"
 #include "misc/memops.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 45ca76cc435bcda5ab581fcaf02e698f48eb11d9 $";
 
 #ifdef WITH_KQUEUE
 #include <sys/event.h>

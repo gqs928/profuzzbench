@@ -58,7 +58,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: ad25d32b99c47cb7da3b6f104b5a5c8b44d98db3 $";
 
 struct author_data {
     char *server_msg;		/* user message (optional) */

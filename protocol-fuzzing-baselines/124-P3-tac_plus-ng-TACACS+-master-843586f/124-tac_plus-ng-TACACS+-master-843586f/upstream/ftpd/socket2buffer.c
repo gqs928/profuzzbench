@@ -3,13 +3,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 33a6aa32c9c1fdcb844f98a1bcc5f2b1a04062fa $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 33a6aa32c9c1fdcb844f98a1bcc5f2b1a04062fa $";
 
 void buffer2file(struct context *ctx, int cur __attribute__((unused)))
 {

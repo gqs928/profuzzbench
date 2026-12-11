@@ -4,13 +4,13 @@
  * (C)2000-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 93ca505b7bca8cccae0ad360cdd351ff6d075465 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 93ca505b7bca8cccae0ad360cdd351ff6d075465 $";
 
 struct conv_table {
     char conv;

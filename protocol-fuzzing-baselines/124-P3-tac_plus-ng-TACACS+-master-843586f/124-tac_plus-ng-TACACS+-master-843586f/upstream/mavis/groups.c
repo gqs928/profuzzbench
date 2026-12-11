@@ -2,7 +2,7 @@
  * groups.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 3539dd96719d68ecde6346945e09c9fdf4ba42a7 $
  *
  */
 
@@ -16,7 +16,7 @@
 #include "debug.h"
 #include "groups.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3539dd96719d68ecde6346945e09c9fdf4ba42a7 $";
 
 #ifndef NGROUPS
 #define NGROUPS 100

@@ -3,13 +3,13 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 3f45e8a431d64ff53ab841f9f7aa74a33d6dedac $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 3f45e8a431d64ff53ab841f9f7aa74a33d6dedac $";
 
 #ifdef WITH_TLS
 static void do_accept_c(struct context *ctx, int cur)

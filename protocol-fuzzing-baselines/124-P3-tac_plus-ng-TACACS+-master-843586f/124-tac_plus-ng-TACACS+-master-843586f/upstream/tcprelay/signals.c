@@ -3,7 +3,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 38c58584bfb86360632845dcd2b828d1aa6f0e86 $
  *
  */
 
@@ -11,7 +11,7 @@
 #include <signal.h>
 #include <sysexits.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 38c58584bfb86360632845dcd2b828d1aa6f0e86 $";
 
 static sigset_t master_set;
 

@@ -1,7 +1,7 @@
 /*
  * sig_segv.c (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: b54350545f2038d2038c114cf770f2a1a260b054 $
  *
  */
 
@@ -9,7 +9,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: b54350545f2038d2038c114cf770f2a1a260b054 $";
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 1cdacdbe00675dc13e31c61ce7c4e631b2d3b692 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 1cdacdbe00675dc13e31c61ce7c4e631b2d3b692 $";
 
 #define VD_SIZE 32		/* good enough for the cyclic buffer */
 

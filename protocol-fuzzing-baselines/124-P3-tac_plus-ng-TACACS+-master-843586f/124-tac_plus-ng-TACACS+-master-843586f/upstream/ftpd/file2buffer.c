@@ -3,14 +3,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 4e6198b7afc17f7c29b5bc02e24ffaba327dd67b $
  *
  */
 
 #include "headers.h"
 #include "misc/tohex.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4e6198b7afc17f7c29b5bc02e24ffaba327dd67b $";
 
 /*
  * This code is somewhat similar to the one found in h_site_checksum.c,

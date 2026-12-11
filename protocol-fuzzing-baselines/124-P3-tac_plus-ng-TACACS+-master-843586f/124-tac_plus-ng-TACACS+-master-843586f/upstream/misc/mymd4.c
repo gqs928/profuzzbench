@@ -23,12 +23,12 @@
  */
 
  /*
-  * $Id$
+  * $Id: a1e2418fb549634da9eeca24802fc7d5d588c5d6 $
   */
 
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a1e2418fb549634da9eeca24802fc7d5d588c5d6 $";
 
 #include <string.h>
 #include "misc/mymd4.h"

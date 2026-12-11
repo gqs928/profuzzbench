@@ -1,7 +1,7 @@
 /*
  * pammavis [ -s service ]
  *
- * $Id$
+ * $Id: 06fbf07cf93152e0292acad48e26be172b576711 $
  */
 
 #include "misc/sysconf.h"

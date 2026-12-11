@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id$
+# $Id: f8126b3dbf7a5ee53d11358d1ad8f1c3fbe6f108 $
 #
 # mavis_tacplus-ng-demo-mfa.pl
 # (C)2001-2026 Marc Huber <Marc.Huber@web.de>

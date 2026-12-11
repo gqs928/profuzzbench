@@ -3,7 +3,7 @@
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  * 
- * $Id$
+ * $Id: 5c7f21889d5696c0c733ca8ede8907205add21dd $
  *
  */
 
@@ -26,7 +26,7 @@
 #include "log.h"
 #include "misc/strops.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 5c7f21889d5696c0c733ca8ede8907205add21dd $";
 
 #define MAVIS_CTX_PRIVATE	\
 		int fd_in;	\

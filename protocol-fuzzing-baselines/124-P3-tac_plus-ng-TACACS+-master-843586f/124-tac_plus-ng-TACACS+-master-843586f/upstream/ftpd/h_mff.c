@@ -4,13 +4,13 @@
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: dacfcaf1ec7936781295b64629a613c6cf65b56b $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: dacfcaf1ec7936781295b64629a613c6cf65b56b $";
 
 void h_mff(struct context *ctx, char *arg)
 {

@@ -2,13 +2,13 @@
  * h_lang.c
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 0b612664f9ac1f47ba3b799237faa064ca2ca1f1 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 0b612664f9ac1f47ba3b799237faa064ca2ca1f1 $";
 
 void h_lang(struct context *ctx, char *arg)
 {

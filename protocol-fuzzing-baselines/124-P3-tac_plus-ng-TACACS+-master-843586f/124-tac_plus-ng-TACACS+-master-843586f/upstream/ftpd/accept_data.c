@@ -4,13 +4,13 @@
  * (C)1997-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 0ae5569777b16ab213fea5037778a5367b2e89ab $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 0ae5569777b16ab213fea5037778a5367b2e89ab $";
 
 #ifdef WITH_SSL
 void sslify_d(struct context *, int);

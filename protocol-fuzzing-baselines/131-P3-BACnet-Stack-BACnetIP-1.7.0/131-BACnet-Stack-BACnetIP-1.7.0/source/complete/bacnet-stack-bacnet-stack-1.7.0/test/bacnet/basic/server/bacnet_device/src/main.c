@@ -1,0 +1,927 @@
+/**
+ * @file
+ * @brief test BACnet Device object APIs
+ * @author Steve Karg <skarg@users.sourceforge.net>
+ * @date 2004
+ * @copyright SPDX-License-Identifier: MIT
+ */
+#include <zephyr/ztest.h>
+#include <bacnet/bacdcode.h>
+#include <bacnet/basic/object/device.h>
+#include <bacnet/basic/service/h_apdu.h>
+#include <bacnet/bactext.h>
+#include <datetime_local.h>
+#include <property_test.h>
+
+/**
+ * @addtogroup bacnet_tests
+ * @{
+ */
+
+static BACNET_WRITE_PROPERTY_DATA Test_Write_Property_Store_Data;
+bool Test_Write_Property_Return_Value;
+static bool Test_Write_Property_Store(BACNET_WRITE_PROPERTY_DATA *wp_data)
+{
+    Test_Write_Property_Store_Data = *wp_data;
+    return Test_Write_Property_Return_Value;
+}
+
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_Write_Property_Range)
+#else
+static void test_Device_Write_Property_Range(void)
+#endif
+{
+    BACNET_WRITE_PROPERTY_DATA wpdata = { 0 };
+    const int16_t utc_offset_good[] = { 0, -60, 300, -1440, 1440 };
+    const int16_t utc_offset_bad[] = { -1441, 1441 };
+    unsigned i;
+    bool status = false;
+
+    Device_Init(NULL);
+    Device_Set_Vendor_Identifier(1234);
+    apdu_timeout_set(5000);
+    apdu_retries_set(5);
+    wpdata.object_type = OBJECT_DEVICE;
+    wpdata.object_instance = Device_Object_Instance_Number();
+    wpdata.array_index = BACNET_ARRAY_ALL;
+
+    wpdata.object_property = PROP_NUMBER_OF_APDU_RETRIES;
+    wpdata.application_data_len = bacnet_unsigned_application_encode(
+        wpdata.application_data, sizeof(wpdata.application_data),
+        UINT8_MAX + 1u);
+    status = Device_Write_Property(&wpdata);
+    zassert_false(status, NULL);
+    zassert_equal(wpdata.error_code, ERROR_CODE_VALUE_OUT_OF_RANGE, NULL);
+    zassert_equal(apdu_retries(), 5, NULL);
+
+    wpdata.object_property = PROP_APDU_TIMEOUT;
+    wpdata.application_data_len = bacnet_unsigned_application_encode(
+        wpdata.application_data, sizeof(wpdata.application_data),
+        UINT16_MAX + 1u);
+    status = Device_Write_Property(&wpdata);
+    zassert_false(status, NULL);
+    zassert_equal(wpdata.error_code, ERROR_CODE_VALUE_OUT_OF_RANGE, NULL);
+    zassert_equal(apdu_timeout(), 5000, NULL);
+
+    wpdata.object_property = PROP_VENDOR_IDENTIFIER;
+    wpdata.application_data_len = bacnet_unsigned_application_encode(
+        wpdata.application_data, sizeof(wpdata.application_data),
+        UINT16_MAX + 1u);
+    status = Device_Write_Property(&wpdata);
+    zassert_false(status, NULL);
+    zassert_equal(wpdata.error_code, ERROR_CODE_VALUE_OUT_OF_RANGE, NULL);
+    zassert_equal(Device_Vendor_Identifier(), 1234, NULL);
+
+    /* UTC_Offset: the clock accepts the write, so it reads back */
+    datetime_local_utc_offset_accept_set(true);
+    wpdata.object_property = PROP_UTC_OFFSET;
+    for (i = 0; i < ARRAY_SIZE(utc_offset_good); i++) {
+        wpdata.application_data_len = encode_application_signed(
+            wpdata.application_data, utc_offset_good[i]);
+        status = Device_Write_Property(&wpdata);
+        zassert_true(status, "UTC_Offset=%d", utc_offset_good[i]);
+        zassert_equal(Device_UTC_Offset(), utc_offset_good[i], NULL);
+    }
+    for (i = 0; i < ARRAY_SIZE(utc_offset_bad); i++) {
+        wpdata.application_data_len = encode_application_signed(
+            wpdata.application_data, utc_offset_bad[i]);
+        status = Device_Write_Property(&wpdata);
+        zassert_false(status, "UTC_Offset=%d", utc_offset_bad[i]);
+        zassert_equal(wpdata.error_code, ERROR_CODE_VALUE_OUT_OF_RANGE, NULL);
+        zassert_equal(Device_UTC_Offset(), 1440, NULL);
+    }
+    /* the clock refuses the write */
+    datetime_local_utc_offset_accept_set(false);
+    wpdata.application_data_len =
+        encode_application_signed(wpdata.application_data, -120);
+    status = Device_Write_Property(&wpdata);
+    zassert_false(status, NULL);
+    zassert_equal(wpdata.error_class, ERROR_CLASS_PROPERTY, NULL);
+    zassert_equal(wpdata.error_code, ERROR_CODE_WRITE_ACCESS_DENIED, NULL);
+    zassert_equal(Device_UTC_Offset(), 1440, NULL);
+    zassert_false(Device_UTC_Offset_Set(-120), NULL);
+    datetime_local_utc_offset_accept_set(true);
+}
+
+static BACNET_OBJECT_TYPE test_find_free_object_type(
+    BACNET_OBJECT_TYPE avoid_1, BACNET_OBJECT_TYPE avoid_2)
+{
+    BACNET_OBJECT_TYPE object_type = MAX_BACNET_OBJECT_TYPE;
+    unsigned i = 0;
+    unsigned start = OBJECT_PROPRIETARY_MIN;
+
+    if (start >= MAX_BACNET_OBJECT_TYPE) {
+        start = 0;
+    }
+
+    for (i = start; i < MAX_BACNET_OBJECT_TYPE; i++) {
+        object_type = (BACNET_OBJECT_TYPE)i;
+        if ((object_type != avoid_1) && (object_type != avoid_2) &&
+            (Device_Object_Functions_Find(object_type) == NULL)) {
+            return object_type;
+        }
+    }
+
+    for (i = 0; i < start; i++) {
+        object_type = (BACNET_OBJECT_TYPE)i;
+        if ((object_type != avoid_1) && (object_type != avoid_2) &&
+            (Device_Object_Functions_Find(object_type) == NULL)) {
+            return object_type;
+        }
+    }
+
+    return MAX_BACNET_OBJECT_TYPE;
+}
+
+/**
+ * @brief Test ReadProperty API
+ */
+static void test_Device_Data_Sharing(void)
+{
+    const uint32_t instance = 123;
+    unsigned count;
+    bool status = false;
+    uint32_t test_instance;
+    const int32_t skip_fail_property_list[] = { -1 };
+
+    Device_Init(NULL);
+    Device_Write_Property_Store_Callback_Set(Test_Write_Property_Store);
+    status = Device_Set_Object_Instance_Number(instance);
+    zassert_true(status, NULL);
+    test_instance = Device_Object_Instance_Number();
+    zassert_equal(test_instance, instance, NULL);
+    status = Device_Valid_Object_Instance_Number(BACNET_MAX_INSTANCE);
+    zassert_false(status, NULL);
+    count = Device_Count();
+    zassert_equal(count, 1, NULL);
+    test_instance = Device_Index_To_Instance(0);
+    zassert_equal(test_instance, instance, NULL);
+    /* perform a general test for RP/WP */
+    bacnet_object_properties_read_write_test(
+        OBJECT_DEVICE, instance, Device_Property_Lists, Device_Read_Property,
+        Device_Write_Property, skip_fail_property_list);
+}
+
+/**
+ * @brief Test basic API
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, testDevice)
+#else
+static void testDevice(void)
+#endif
+{
+    bool status = false;
+    const char *name = "Patricia";
+    BACNET_REINITIALIZE_DEVICE_DATA rd_data = { 0 };
+    BACNET_READ_PROPERTY_DATA rpdata = { 0 };
+    BACNET_CREATE_OBJECT_DATA create_data = { 0 };
+    BACNET_DELETE_OBJECT_DATA delete_data = { 0 };
+    BACNET_LIST_ELEMENT_DATA list_data = { 0 };
+    BACNET_PROPERTY_ID property = 0;
+    BACNET_OBJECT_TYPE object_type = OBJECT_NONE;
+    uint32_t object_instance = 0;
+    BACNET_CHARACTER_STRING char_string = { 0 }, test_char_string = { 0 };
+    uint8_t uuid[16] = { 0 }, test_uuid[16] = { 0 };
+    BACNET_TIMESTAMP time_of_restart = { 0 }, test_time_of_restart = { 0 };
+    BACNET_DATE_TIME date_time = { 0 }, test_date_time = { 0 };
+    const char *name_string = NULL;
+    unsigned count = 0;
+    int len = 0, time_diff = 0;
+    unsigned i, writable;
+    const int32_t *properties;
+    struct special_property_list_t property_list;
+
+    Device_Init(NULL);
+    status = Device_Set_Object_Instance_Number(0);
+    zassert_equal(Device_Object_Instance_Number(), 0, NULL);
+    zassert_true(status, NULL);
+    status = Device_Set_Object_Instance_Number(BACNET_MAX_INSTANCE);
+    zassert_equal(Device_Object_Instance_Number(), BACNET_MAX_INSTANCE, NULL);
+    zassert_true(status, NULL);
+    status = Device_Set_Object_Instance_Number(BACNET_MAX_INSTANCE / 2);
+    zassert_equal(
+        Device_Object_Instance_Number(), (BACNET_MAX_INSTANCE / 2), NULL);
+    zassert_true(status, NULL);
+    status = Device_Set_Object_Instance_Number(BACNET_MAX_INSTANCE + 1);
+    zassert_not_equal(
+        Device_Object_Instance_Number(), (BACNET_MAX_INSTANCE + 1), NULL);
+    zassert_false(status, NULL);
+
+    Device_Set_System_Status(STATUS_NON_OPERATIONAL, true);
+    zassert_equal(Device_System_Status(), STATUS_NON_OPERATIONAL, NULL);
+
+    zassert_equal(Device_Vendor_Identifier(), BACNET_VENDOR_ID, NULL);
+
+    Device_Set_Model_Name(name, strlen(name));
+    zassert_equal(strcmp(Device_Model_Name(), name), 0, NULL);
+
+    /* Reinitialize with no device password */
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_COLDSTART;
+    characterstring_init_ansi(&rd_data.password, NULL);
+    status = Device_Reinitialize_Password_Set(NULL);
+    status = Device_Reinitialize(&rd_data);
+    zassert_true(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_DEVICE, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    zassert_equal(
+        rd_data.error_code, ERROR_CODE_SUCCESS, "error-code=%s",
+        bactext_error_code_name(rd_data.error_code));
+    /* Reinitialize with device valid password, service no password */
+    status = Device_Reinitialize_Password_Set("valid");
+    zassert_true(status, NULL);
+    status = characterstring_init_ansi(&rd_data.password, NULL);
+    zassert_true(status, NULL);
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SECURITY, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    zassert_equal(
+        rd_data.error_code, ERROR_CODE_PASSWORD_FAILURE, "error-code=%s",
+        bactext_error_code_name(rd_data.error_code));
+    /* Reinitialize with device valid password, service invalid password */
+    status = characterstring_init_ansi(&rd_data.password, "invalid");
+    zassert_true(status, NULL);
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SECURITY, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    zassert_equal(
+        rd_data.error_code, ERROR_CODE_PASSWORD_FAILURE, "error-code=%s",
+        bactext_error_code_name(rd_data.error_code));
+    /* Reinitialize with device valid password, service valid password */
+    characterstring_init_ansi(&rd_data.password, "valid");
+    status = Device_Reinitialize(&rd_data);
+    zassert_true(status, NULL);
+    /* Reinitialize with device valid password, service too long password */
+    characterstring_init_ansi(&rd_data.password, "abcdefghijklmnopqrstuvwxyz");
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    zassert_equal(
+        rd_data.error_code, ERROR_CODE_PARAMETER_OUT_OF_RANGE, "error-code=%s",
+        bactext_error_code_name(rd_data.error_code));
+    /* Reinitialize with device no password, unsupported state */
+    status = Device_Reinitialize_Password_Set(NULL);
+    zassert_true(status, NULL);
+    rd_data.state = BACNET_REINIT_MAX;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    zassert_equal(
+        rd_data.error_code, ERROR_CODE_PARAMETER_OUT_OF_RANGE, "error-code=%s",
+        bactext_error_code_name(rd_data.error_code));
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+#if !defined(BACNET_BACKUP_RESTORE)
+    rd_data.state = BACNET_REINIT_STARTBACKUP;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_ENDBACKUP;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_STARTRESTORE;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_ENDRESTORE;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_ABORTRESTORE;
+    status = Device_Reinitialize(&rd_data);
+    zassert_false(status, NULL);
+    zassert_equal(
+        rd_data.error_class, ERROR_CLASS_SERVICES, "error-class=%s",
+        bactext_error_class_name(rd_data.error_class));
+#endif
+    rd_data.error_class = ERROR_CLASS_DEVICE;
+    rd_data.error_code = ERROR_CODE_SUCCESS;
+    rd_data.state = BACNET_REINIT_ACTIVATE_CHANGES;
+    status = Device_Reinitialize(&rd_data);
+    zassert_true(status, NULL);
+    zassert_equal(
+        rd_data.state, Device_Reinitialized_State(), "state=%d", rd_data.state);
+    Device_Reinitialize_State_Set(BACNET_REINIT_IDLE);
+    zassert_equal(Device_Reinitialized_State(), BACNET_REINIT_IDLE, NULL);
+    /* test Object_List API */
+    count = Device_Object_List_Count();
+    zassert_true(count > 0, NULL);
+    status = Device_Object_List_Identifier(0, &object_type, &object_instance);
+    zassert_false(status, NULL);
+    status = Device_Object_List_Identifier(1, &object_type, &object_instance);
+    zassert_true(status, NULL);
+    status = Device_Valid_Object_Id(object_type, object_instance);
+    zassert_true(status, NULL);
+    object_type = OBJECT_DEVICE;
+    object_instance = Device_Object_Instance_Number();
+    for (property = 0; property < MAX_BACNET_PROPERTY_ID; property++) {
+        if (Device_Objects_Property_List_Member(
+                object_type, object_instance, property)) {
+            continue;
+        }
+        if ((property == PROP_ALL) || (property == PROP_REQUIRED) ||
+            (property == PROP_OPTIONAL) || (property == PROP_PROPERTY_LIST)) {
+            continue;
+        }
+        rpdata.object_property = property;
+        rpdata.array_index = BACNET_ARRAY_ALL;
+        len = Device_Read_Property(&rpdata);
+        zassert_equal(
+            len, BACNET_STATUS_ERROR,
+            "property '%s' array_index=ALL: Missing.\n",
+            bactext_property_name(rpdata.object_property));
+        /* shrink the number space and skip proprietary range values */
+        if (property == PROP_RESERVED_RANGE_MAX) {
+            property = PROP_RESERVED_RANGE_MIN2 - 1;
+        }
+        /* shrink the number space to known values */
+        if (property == PROP_RESERVED_RANGE_LAST) {
+            break;
+        }
+    }
+    /* test Object Name API */
+    status = Device_Set_Object_Name(NULL);
+    zassert_false(status, NULL);
+    characterstring_init_ansi(&char_string, "Teddy");
+    status = Device_Set_Object_Name(&char_string);
+    zassert_true(status, NULL);
+    Device_Object_Name(Device_Object_Instance_Number(), &test_char_string);
+    status = characterstring_same(&char_string, &test_char_string);
+    zassert_true(status, NULL);
+    Device_Object_Name_ANSI_Init("Tuxedo");
+    name_string = Device_Object_Name_ANSI();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, "Tuxedo"), 0, NULL);
+    status = Device_Object_Name_Copy(
+        OBJECT_DEVICE, Device_Object_Instance_Number(), &test_char_string);
+    zassert_true(status, NULL);
+    status = characterstring_same(&char_string, &test_char_string);
+    /* UUID tests */
+    Device_UUID_Get(NULL, 0);
+    Device_UUID_Set(NULL, 0);
+    Device_UUID_Get(test_uuid, sizeof(test_uuid));
+    for (int i = 0; i < 16; i++) {
+        zassert_equal(test_uuid[i], 0, NULL);
+    }
+    Device_UUID_Init();
+    Device_UUID_Get(uuid, sizeof(uuid));
+    status = false;
+    for (int i = 0; i < 16; i++) {
+        if (uuid[i] != test_uuid[i]) {
+            status = true;
+        }
+    }
+    zassert_true(status, NULL);
+    Device_UUID_Set(test_uuid, sizeof(test_uuid));
+    Device_UUID_Get(uuid, sizeof(uuid));
+    for (int i = 0; i < 16; i++) {
+        zassert_equal(uuid[i], test_uuid[i], NULL);
+    }
+    name_string = Device_Vendor_Name();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Set_Vendor_Name(NULL, 0);
+    zassert_true(status, NULL);
+    name_string = Device_Firmware_Revision();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Set_Firmware_Revision(NULL, 0);
+    zassert_true(status, NULL);
+    name_string = Device_Description();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Set_Description(NULL, 0);
+    zassert_true(status, NULL);
+    name_string = Device_Location();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Set_Location(NULL, 0);
+    zassert_true(status, NULL);
+    name_string = Device_Serial_Number();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Serial_Number_Set(NULL, 0);
+    zassert_true(status, NULL);
+    Device_Set_Time_Of_Restart(NULL);
+    time_of_restart.tag = TIME_STAMP_TIME;
+    time_of_restart.value.time.hour = 1;
+    time_of_restart.value.time.min = 2;
+    time_of_restart.value.time.sec = 3;
+    time_of_restart.value.time.hundredths = 4;
+    Device_Set_Time_Of_Restart(&time_of_restart);
+    Device_Time_Of_Restart(&test_time_of_restart);
+    status = bacapp_timestamp_same(&time_of_restart, &test_time_of_restart);
+    zassert_true(status, NULL);
+    Device_Set_Database_Revision(0);
+    zassert_equal(Device_Database_Revision(), 0, NULL);
+    Device_Inc_Database_Revision();
+    zassert_equal(Device_Database_Revision(), 1, NULL);
+    Device_Inc_Database_Revision();
+    zassert_equal(Device_Database_Revision(), 2, NULL);
+    Device_getCurrentDateTime(&date_time);
+    datetime_local(&date_time.date, &date_time.time, NULL, NULL);
+    time_diff = datetime_compare(&date_time, &test_date_time);
+    zassert_equal(time_diff, 0, NULL);
+    Device_UTC_Offset_Set(-60);
+    time_diff = Device_UTC_Offset();
+    zassert_equal(time_diff, -60, NULL);
+    status = Device_Daylight_Savings_Status();
+    zassert_false(status, NULL);
+    name_string = Device_Application_Software_Version();
+    zassert_not_null(name_string, NULL);
+    zassert_true(strlen(name_string) > 0, NULL);
+    status = Device_Set_Application_Software_Version(
+        name_string, strlen(name_string));
+    zassert_true(status, NULL);
+
+    /* Add/Remove List Elements */
+    list_data.object_type = OBJECT_DEVICE;
+    list_data.object_instance = Device_Object_Instance_Number();
+    list_data.object_property = PROP_ACTIVE_COV_SUBSCRIPTIONS;
+    list_data.array_index = BACNET_ARRAY_ALL;
+    list_data.application_data = NULL;
+    list_data.application_data_len = 0;
+    list_data.first_failed_element_number = 0;
+    list_data.error_class = ERROR_CLASS_DEVICE;
+    list_data.error_code = ERROR_CODE_SUCCESS;
+    len = Device_Add_List_Element(&list_data);
+    zassert_true(len < 0, NULL);
+    list_data.object_type = OBJECT_ANALOG_VALUE;
+    list_data.object_instance = BACNET_MAX_INSTANCE;
+    len = Device_Add_List_Element(&list_data);
+    zassert_true(len < 0, NULL);
+    list_data.object_instance = 1;
+    len = Device_Add_List_Element(&list_data);
+    zassert_true(len < 0, NULL);
+    zassert_equal(
+        list_data.error_code, ERROR_CODE_UNKNOWN_OBJECT, "error-code=%s",
+        bactext_error_code_name(list_data.error_code));
+    Device_Remove_List_Element(&list_data);
+    zassert_equal(
+        list_data.error_code, ERROR_CODE_UNKNOWN_OBJECT, "error-code=%s",
+        bactext_error_code_name(list_data.error_code));
+    list_data.object_type = OBJECT_ANALOG_INPUT;
+    len = Device_Add_List_Element(&list_data);
+    zassert_true(len < 0, NULL);
+    zassert_equal(
+        list_data.error_code, ERROR_CODE_UNKNOWN_OBJECT, "error-code=%s",
+        bactext_error_code_name(list_data.error_code));
+
+    /* COV API tests */
+    status = Device_COV(OBJECT_ANALOG_VALUE, BACNET_MAX_INSTANCE);
+    zassert_false(status, NULL);
+    Device_COV_Clear(OBJECT_ANALOG_VALUE, BACNET_MAX_INSTANCE);
+    status = Device_Encode_Value_List(
+        OBJECT_ANALOG_VALUE, BACNET_MAX_INSTANCE, NULL);
+    zassert_false(status, NULL);
+    /* create/delete object tests */
+    uint32_t count_before = Device_Object_List_Count();
+    create_data.object_type = OBJECT_ANALOG_VALUE;
+    create_data.object_instance = BACNET_MAX_INSTANCE;
+    create_data.application_data_len = 0;
+    create_data.error_class = ERROR_CLASS_DEVICE;
+    create_data.error_code = ERROR_CODE_SUCCESS;
+    create_data.first_failed_element_number = 0;
+    status = Device_Create_Object(&create_data);
+    zassert_true(status, NULL);
+    zassert_equal(create_data.error_code, ERROR_CODE_SUCCESS, NULL);
+    zassert_not_equal(create_data.object_instance, BACNET_MAX_INSTANCE, NULL);
+    uint32_t count_after_create = Device_Object_List_Count();
+    zassert_equal(
+        count_after_create, count_before + 1,
+        "object list count should increase by 1");
+    status = Device_Valid_Object_Id(
+        create_data.object_type, create_data.object_instance);
+    zassert_true(status, NULL);
+    delete_data.object_type = create_data.object_type;
+    delete_data.object_instance = create_data.object_instance;
+    delete_data.error_class = ERROR_CLASS_DEVICE;
+    delete_data.error_code = ERROR_CODE_SUCCESS;
+    status = Device_Delete_Object(&delete_data);
+    zassert_true(status, NULL);
+    zassert_equal(delete_data.error_code, ERROR_CODE_SUCCESS, NULL);
+    uint32_t count_after_delete = Device_Object_List_Count();
+    zassert_equal(
+        count_after_delete, count_before,
+        "object list count should return to prior value");
+    status = Device_Valid_Object_Id(
+        delete_data.object_type, delete_data.object_instance);
+    zassert_false(status, NULL);
+    status = Device_Delete_Object(&delete_data);
+    zassert_false(status, NULL);
+    /* known object without delete */
+    delete_data.object_type = OBJECT_DEVICE;
+    delete_data.object_instance = Device_Object_Instance_Number();
+    delete_data.error_class = ERROR_CLASS_DEVICE;
+    delete_data.error_code = ERROR_CODE_SUCCESS;
+    status = Device_Delete_Object(&delete_data);
+    zassert_false(status, NULL);
+    delete_data.object_type = MAX_BACNET_OBJECT_TYPE;
+    status = Device_Delete_Object(&delete_data);
+    zassert_false(status, NULL);
+    /* known object without create */
+    create_data.object_type = OBJECT_DEVICE;
+    create_data.object_instance = BACNET_MAX_INSTANCE;
+    create_data.application_data_len = 0;
+    create_data.error_class = ERROR_CLASS_DEVICE;
+    create_data.error_code = ERROR_CODE_SUCCESS;
+    create_data.first_failed_element_number = 0;
+    status = Device_Create_Object(&create_data);
+    zassert_false(status, NULL);
+    create_data.object_type = MAX_BACNET_OBJECT_TYPE;
+    status = Device_Create_Object(&create_data);
+    zassert_false(status, NULL);
+    /* COV value list */
+    status = Device_Value_List_Supported(OBJECT_DEVICE);
+    zassert_false(status, NULL);
+    /* object timers */
+    Device_Timer(1000);
+    /* property lists */
+    count = Device_Object_List_Count();
+    for (i = 1; i <= count; i++) {
+        bool valid = false;
+
+        valid =
+            Device_Object_List_Identifier(i, &object_type, &object_instance);
+        zassert_true(valid, "object-list[%u] is not valid", i);
+        valid = Device_Valid_Object_Id(object_type, object_instance);
+        zassert_true(valid, NULL);
+        Device_Objects_Writable_Property_List(
+            object_type, object_instance, &properties);
+        zassert_not_null(properties, NULL);
+        writable = property_list_count(properties);
+        zassert_true(
+            writable > 0, "%s-%u has no writable properties",
+            bactext_object_type_name(object_type), object_instance);
+        Device_Objects_Property_List(
+            object_type, object_instance, &property_list);
+        zassert_true(property_list.Required.count > 0, NULL);
+    }
+}
+/**
+ * @brief Test CharacterString-backed device property accessors and setters.
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_CharacterString_Property_Values)
+#else
+static void test_Device_CharacterString_Property_Values(void)
+#endif
+{
+    bool status = false;
+    BACNET_CHARACTER_STRING object_name = { 0 };
+    const char *name_string = NULL;
+    const char *vendor_name = "Widget Co";
+    const char *model_name = "Model-42";
+    const char *firmware_revision = "1.2.3";
+    const char *software_version = "BACnet Stack 1.2.3";
+    const char *description = "Test Device Description";
+    const char *location = "Test Location";
+    const char *serial_number = "SN-12345";
+
+    Device_Init(NULL);
+
+    status = Device_Set_Object_Name(NULL);
+    zassert_false(status, NULL);
+    characterstring_init_ansi(&object_name, "Teddy");
+    status = Device_Set_Object_Name(&object_name);
+    zassert_true(status, NULL);
+    status = Device_Object_Name(Device_Object_Instance_Number(), &object_name);
+    zassert_true(status, NULL);
+    zassert_true(characterstring_ansi_same(&object_name, "Teddy"), NULL);
+
+    Device_Object_Name_ANSI_Init("Tuxedo");
+    name_string = Device_Object_Name_ANSI();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, "Tuxedo"), 0, NULL);
+
+    status = Device_Set_Vendor_Name(vendor_name, strlen(vendor_name));
+    zassert_true(status, NULL);
+    name_string = Device_Vendor_Name();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, vendor_name), 0, NULL);
+
+    status = Device_Set_Model_Name(model_name, strlen(model_name));
+    zassert_true(status, NULL);
+    name_string = Device_Model_Name();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, model_name), 0, NULL);
+
+    status = Device_Set_Firmware_Revision(
+        firmware_revision, strlen(firmware_revision));
+    zassert_true(status, NULL);
+    name_string = Device_Firmware_Revision();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, firmware_revision), 0, NULL);
+
+    status = Device_Set_Application_Software_Version(
+        software_version, strlen(software_version));
+    zassert_true(status, NULL);
+    name_string = Device_Application_Software_Version();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, software_version), 0, NULL);
+
+    status = Device_Set_Description(description, strlen(description));
+    zassert_true(status, NULL);
+    name_string = Device_Description();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, description), 0, NULL);
+
+    status = Device_Set_Location(location, strlen(location));
+    zassert_true(status, NULL);
+    name_string = Device_Location();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, location), 0, NULL);
+
+    status = Device_Serial_Number_Set(serial_number, strlen(serial_number));
+    zassert_true(status, NULL);
+    name_string = Device_Serial_Number();
+    zassert_not_null(name_string, NULL);
+    zassert_equal(strcmp(name_string, serial_number), 0, NULL);
+}
+
+/**
+ * @brief Test Device_Last_Restart_Reason_Set() and Device_Last_Restart_Reason()
+ */
+static void test_Device_Last_Restart_Reason(void)
+{
+    BACNET_RESTART_REASON reason;
+    bool status;
+    unsigned i;
+
+    Device_Init(NULL);
+    /* default value after init shall be RESTART_REASON_UNKNOWN */
+    reason = Device_Last_Restart_Reason();
+    zassert_equal(reason, RESTART_REASON_UNKNOWN, NULL);
+
+    /* loop over every valid value (0..BACNET_RESTART_REASON_MAX-1) */
+    for (i = 0; i < BACNET_RESTART_REASON_MAX; i++) {
+        reason = (BACNET_RESTART_REASON)i;
+        status = Device_Last_Restart_Reason_Set(reason);
+        zassert_true(status, "reason=%u rejected", i);
+        zassert_equal(
+            Device_Last_Restart_Reason(), reason, "reason=%u mismatch", i);
+    }
+
+    /* BACNET_RESTART_REASON_MAX (256) is out-of-range and must be rejected;
+     * the previously stored value shall be unchanged */
+    status = Device_Last_Restart_Reason_Set(BACNET_RESTART_REASON_MAX);
+    zassert_false(status, NULL);
+    zassert_equal(
+        Device_Last_Restart_Reason(),
+        (BACNET_RESTART_REASON)(BACNET_RESTART_REASON_MAX - 1), NULL);
+}
+
+/**
+ * @brief Test object function table APIs for index/add/init
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_Object_Functions_APIs)
+#else
+static void test_Device_Object_Functions_APIs(void)
+#endif
+{
+    bool status;
+    bool indexed = false;
+    unsigned index;
+    struct object_functions *entry = NULL;
+    BACNET_OBJECT_TYPE add_type;
+    BACNET_OBJECT_TYPE init_type;
+    BACNET_OBJECT_TYPE skipped_type;
+    object_functions_t proprietary_object = { 0 };
+    object_functions_t proprietary_init_table[3] = { 0 };
+
+    Device_Init(NULL);
+
+    add_type = test_find_free_object_type(
+        MAX_BACNET_OBJECT_TYPE, MAX_BACNET_OBJECT_TYPE);
+    zassert_true(add_type < MAX_BACNET_OBJECT_TYPE, NULL);
+
+    proprietary_object.Object_Type = add_type;
+    status = Device_Object_Functions_Add(&proprietary_object);
+    zassert_true(status, NULL);
+    zassert_equal(
+        Device_Object_Functions_Find(add_type), &proprietary_object, NULL);
+
+    for (index = 0; true; index++) {
+        entry = Device_Object_Functions_Index(index);
+        if (!entry) {
+            break;
+        }
+        if (entry == &proprietary_object) {
+            indexed = true;
+            break;
+        }
+    }
+    zassert_true(indexed, NULL);
+
+    init_type = test_find_free_object_type(add_type, MAX_BACNET_OBJECT_TYPE);
+    zassert_true(init_type < MAX_BACNET_OBJECT_TYPE, NULL);
+    skipped_type = test_find_free_object_type(add_type, init_type);
+    zassert_true(skipped_type < MAX_BACNET_OBJECT_TYPE, NULL);
+
+    proprietary_init_table[0].Object_Type = init_type;
+    proprietary_init_table[1].Object_Type = MAX_BACNET_OBJECT_TYPE;
+    proprietary_init_table[2].Object_Type = skipped_type;
+
+    zassert_is_null(Device_Object_Functions_Find(init_type), NULL);
+    zassert_is_null(Device_Object_Functions_Find(skipped_type), NULL);
+
+    Device_Object_Functions_Init(proprietary_init_table);
+
+    zassert_equal(
+        Device_Object_Functions_Find(init_type), &proprietary_init_table[0],
+        NULL);
+    zassert_is_null(Device_Object_Functions_Find(skipped_type), NULL);
+}
+
+/**
+ * @brief Test Device_Write_Property with empty application payload
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_Write_Property_Empty_Payload)
+#else
+static void test_Device_Write_Property_Empty_Payload(void)
+#endif
+{
+    BACNET_WRITE_PROPERTY_DATA wp_data = { 0 };
+    bool status;
+
+    Device_Init(NULL);
+    wp_data.object_type = OBJECT_DEVICE;
+    wp_data.object_instance = Device_Object_Instance_Number();
+    /* Choose a property that is NOT a list property */
+    wp_data.object_property = PROP_DESCRIPTION;
+    wp_data.application_data_len = 0;
+
+    status = Device_Write_Property(&wp_data);
+
+    zassert_false(status, NULL);
+    zassert_equal(wp_data.error_class, ERROR_CLASS_SERVICES, NULL);
+    zassert_equal(wp_data.error_code, ERROR_CODE_INVALID_TAG, NULL);
+}
+
+#if defined(BACNET_BACKUP_RESTORE)
+/**
+ * @brief Test that internal reads and writes of other objects, such as
+ *  object property references, let the backup failure timeout expire
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_Backup_Failure_Timeout_Internal_Access)
+#else
+static void test_Device_Backup_Failure_Timeout_Internal_Access(void)
+#endif
+{
+    const uint32_t config_file = 7;
+    BACNET_READ_PROPERTY_DATA rpdata = { 0 };
+    BACNET_WRITE_PROPERTY_DATA wpdata = { 0 };
+    uint8_t apdu[MAX_APDU] = { 0 };
+    bool status = false;
+    int len = 0;
+
+    Device_Init(NULL);
+    Device_Configuration_File_Set(0, config_file);
+    Device_Backup_Failure_Timeout_Set(1);
+    Device_Backup_And_Restore_State_Set(BACKUP_STATE_PERFORMING_A_BACKUP);
+    Device_Backup_Failure_Timeout_Restart();
+
+    Device_Timer(250);
+    rpdata.object_type = OBJECT_DEVICE;
+    rpdata.object_instance = Device_Object_Instance_Number();
+    rpdata.object_property = PROP_OBJECT_NAME;
+    rpdata.array_index = BACNET_ARRAY_ALL;
+    rpdata.application_data = apdu;
+    rpdata.application_data_len = sizeof(apdu);
+    len = Device_Read_Property(&rpdata);
+    zassert_true(len > 0, NULL);
+
+    /* a File object that is not a configuration file */
+    Device_Timer(250);
+    rpdata.object_type = OBJECT_FILE;
+    rpdata.object_instance = config_file + 1;
+    (void)Device_Read_Property(&rpdata);
+
+    Device_Timer(250);
+    wpdata.object_type = OBJECT_DEVICE;
+    wpdata.object_instance = Device_Object_Instance_Number();
+    wpdata.object_property = PROP_NUMBER_OF_APDU_RETRIES;
+    wpdata.array_index = BACNET_ARRAY_ALL;
+    wpdata.application_data_len = bacnet_unsigned_application_encode(
+        wpdata.application_data, sizeof(wpdata.application_data), 3);
+    status = Device_Write_Property(&wpdata);
+    zassert_true(status, NULL);
+    zassert_equal(
+        Device_Backup_And_Restore_State(), BACKUP_STATE_PERFORMING_A_BACKUP,
+        NULL);
+
+    /* the one second timeout expires despite the internal access */
+    Device_Timer(250);
+    zassert_equal(
+        Device_Backup_And_Restore_State(), BACKUP_STATE_BACKUP_FAILURE, NULL);
+    Device_Configuration_File_Set(0, 0);
+}
+
+/**
+ * @brief Test that reading a configuration File object restarts the
+ *  backup failure timeout
+ */
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST(device_tests, test_Device_Backup_Failure_Timeout_Configuration_File)
+#else
+static void test_Device_Backup_Failure_Timeout_Configuration_File(void)
+#endif
+{
+    const uint32_t config_file = 7;
+    BACNET_READ_PROPERTY_DATA rpdata = { 0 };
+    uint8_t apdu[MAX_APDU] = { 0 };
+
+    Device_Init(NULL);
+    Device_Configuration_File_Set(0, config_file);
+    Device_Backup_Failure_Timeout_Set(1);
+    Device_Backup_And_Restore_State_Set(BACKUP_STATE_PERFORMING_A_BACKUP);
+    Device_Backup_Failure_Timeout_Restart();
+
+    Device_Timer(600);
+    rpdata.object_type = OBJECT_FILE;
+    rpdata.object_instance = config_file;
+    rpdata.object_property = PROP_OBJECT_NAME;
+    rpdata.array_index = BACNET_ARRAY_ALL;
+    rpdata.application_data = apdu;
+    rpdata.application_data_len = sizeof(apdu);
+    /* the File object may not exist, but the request still counts */
+    (void)Device_Read_Property(&rpdata);
+    Device_Timer(600);
+    zassert_equal(
+        Device_Backup_And_Restore_State(), BACKUP_STATE_PERFORMING_A_BACKUP,
+        NULL);
+
+    /* without another request the restarted timeout expires */
+    Device_Timer(400);
+    zassert_equal(
+        Device_Backup_And_Restore_State(), BACKUP_STATE_BACKUP_FAILURE, NULL);
+    Device_Configuration_File_Set(0, 0);
+}
+#endif
+
+/**
+ * @}
+ */
+
+#if defined(CONFIG_ZTEST_NEW_API)
+ZTEST_SUITE(device_tests, NULL, NULL, NULL, NULL, NULL);
+#else
+void test_main(void)
+{
+#if defined(BACNET_BACKUP_RESTORE)
+    ztest_test_suite(
+        device_tests, ztest_unit_test(testDevice),
+        ztest_unit_test(test_Device_Data_Sharing),
+        ztest_unit_test(test_Device_Write_Property_Range),
+        ztest_unit_test(test_Device_CharacterString_Property_Values),
+        ztest_unit_test(test_Device_Last_Restart_Reason),
+        ztest_unit_test(test_Device_Object_Functions_APIs),
+        ztest_unit_test(test_Device_Backup_Failure_Timeout_Internal_Access),
+        ztest_unit_test(test_Device_Backup_Failure_Timeout_Configuration_File),
+        ztest_unit_test(test_Device_Write_Property_Empty_Payload));
+#else
+    ztest_test_suite(
+        device_tests, ztest_unit_test(testDevice),
+        ztest_unit_test(test_Device_Data_Sharing),
+        ztest_unit_test(test_Device_Write_Property_Range),
+        ztest_unit_test(test_Device_CharacterString_Property_Values),
+        ztest_unit_test(test_Device_Last_Restart_Reason),
+        ztest_unit_test(test_Device_Object_Functions_APIs),
+        ztest_unit_test(test_Device_Write_Property_Empty_Payload));
+#endif
+
+    ztest_run_test_suite(device_tests);
+}
+#endif

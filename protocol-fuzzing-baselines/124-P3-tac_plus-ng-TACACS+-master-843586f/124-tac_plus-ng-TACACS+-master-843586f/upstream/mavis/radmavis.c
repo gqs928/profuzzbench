@@ -1,7 +1,7 @@
 /*
  * radmavis [ -c </path/to/freeradius_client.cfg> ] [group_attritute=<...>] [<option>=<...>] <...>
  *
- * $Id$
+ * $Id: 3ecad991ee1dae3012bb1a1101b908fc59e89ae7 $
  */
 
 #include "misc/sysconf.h"

@@ -12,7 +12,7 @@
  * same results as other implementations, but at least the results
  * are symmetric ;-)
  *
- * $Id$
+ * $Id: 8bf04c6fe89207661e4f60afc7b33f7006c443b6 $
  *
  */
 
@@ -21,7 +21,7 @@
 #include "misc/memops.h"
 #include "misc/sysconf.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 8bf04c6fe89207661e4f60afc7b33f7006c443b6 $";
 
 #include <netinet/in.h>
 

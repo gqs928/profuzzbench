@@ -2,13 +2,13 @@
  * control2socket.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 087d7e61ff0c34fde0310bc725b8a811a9e579a7 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 087d7e61ff0c34fde0310bc725b8a811a9e579a7 $";
 
 void control2socket(struct context *ctx, int cur)
 {

@@ -81,7 +81,7 @@
 
 #include <regex.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a73e21d66de5abe5cb98efcad8b90597b3c1daa7 $";
 
 struct tac_acllist {
     struct tac_acllist *next;

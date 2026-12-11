@@ -3,7 +3,7 @@
  '
  ' multithread-enabled radmavis variant, for use with external-mt
  *
- * $Id$
+ * $Id: f8c3f01b06d73d3ab59b524ea51dae0ddafe53b0 $
  */
 
 #include "misc/sysconf.h"

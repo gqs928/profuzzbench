@@ -3,7 +3,7 @@
  '
  ' multithread-enabled pammavis variant, for use with external-mt
  *
- * $Id$
+ * $Id: 8ae027c35fe2e07ebca8af6829efa64635f154ae $
  */
 
 #include "misc/sysconf.h"

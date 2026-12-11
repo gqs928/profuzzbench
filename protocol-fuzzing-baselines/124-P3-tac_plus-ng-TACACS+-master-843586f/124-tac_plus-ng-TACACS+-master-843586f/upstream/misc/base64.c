@@ -2,7 +2,7 @@
  * (C) 1999 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 08716923c9ea8e031c2bc4af6af7dcc7cd103054 $
  *
  */
 
@@ -13,7 +13,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 08716923c9ea8e031c2bc4af6af7dcc7cd103054 $";
 
 static u_char *base64_table = (u_char *)
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

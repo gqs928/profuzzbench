@@ -2,7 +2,7 @@
  * h_host.c
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 85a09b6209c6bbce6539a7a0c47f9d763ff1eca4 $
  *
  */
 
@@ -15,7 +15,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 85a09b6209c6bbce6539a7a0c47f9d763ff1eca4 $";
 
 void h_host(struct context *ctx, char *arg)
 {

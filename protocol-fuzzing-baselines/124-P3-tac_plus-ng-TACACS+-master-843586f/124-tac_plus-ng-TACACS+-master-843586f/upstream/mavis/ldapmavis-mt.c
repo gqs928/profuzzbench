@@ -3,7 +3,7 @@
  '
  ' multithread-enabled ldapmavis variant, for use with external-mt
  *
- * $Id$
+ * $Id: 0ab8d4be9dbcf25d30040add30f55acdba1ae790 $
  */
 
 #include "misc/sysconf.h"

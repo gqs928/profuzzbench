@@ -1,0 +1,2 @@
+version = 0x2010900
+tools = [{'tool': 'asciidoc', 'tooldir': ['wafhelpers/'], 'funs': None}, {'tool': 'waf', 'tooldir': ['wafhelpers/'], 'funs': None}, {'tool': 'waf_unit_test', 'tooldir': [], 'funs': None}, {'tool': 'gnu_dirs', 'tooldir': [], 'funs': None}, {'tool': 'ar', 'tooldir': [], 'funs': None}, {'tool': 'c', 'tooldir': [], 'funs': None}, {'tool': 'gcc', 'tooldir': [], 'funs': None}, {'tool': 'compiler_c', 'tooldir': [], 'funs': None}, {'tool': 'bison', 'tooldir': [], 'funs': None}, {'tool': 'python', 'tooldir': [], 'funs': None}]

@@ -2,13 +2,13 @@
  * h_noop.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: b8443f0cb8824b82d7aab6b1c2661b9b4e7e0dc8 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: b8443f0cb8824b82d7aab6b1c2661b9b4e7e0dc8 $";
 
 void h_noop(struct context *ctx, char *arg __attribute__((unused)))
 {

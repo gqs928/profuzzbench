@@ -4,7 +4,7 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: dc0c1feeb97cb1a583fd49917bab7d758d44c524 $
  *
  */
 
@@ -23,7 +23,7 @@
 
 #include "misc/tokenize.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: dc0c1feeb97cb1a583fd49917bab7d758d44c524 $";
 
 extern rb_tree_t *mimetypes;
 

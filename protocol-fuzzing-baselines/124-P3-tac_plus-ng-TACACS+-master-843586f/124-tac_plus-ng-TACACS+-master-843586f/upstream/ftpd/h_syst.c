@@ -6,7 +6,7 @@
  * Could obviously use utsname below, but the data is pretty static anyway.
  * Keep it that way.
  *
- * $Id$
+ * $Id: f5037cece75a694fa3bd8eb8c5f2e56221ffedb7 $
  *
  */
 
@@ -14,7 +14,7 @@
 #include <ctype.h>
 #include <sys/utsname.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f5037cece75a694fa3bd8eb8c5f2e56221ffedb7 $";
 
 void h_syst(struct context *ctx, char *arg __attribute__((unused)))
 {

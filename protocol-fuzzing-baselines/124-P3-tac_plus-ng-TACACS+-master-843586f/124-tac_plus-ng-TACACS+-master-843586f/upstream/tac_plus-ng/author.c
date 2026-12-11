@@ -58,7 +58,7 @@
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 450fb8db8b9103d15a80c003aff28468a68f9d09 $";
 
 static void do_author(tac_session *);
 static int bad_nas_args(tac_session *, struct author_data *);

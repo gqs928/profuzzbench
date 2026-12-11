@@ -2,7 +2,7 @@
  * ssl_init.c
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: a5e0d98631b8db73492d1382866627738a880fa5 $
  *
  */
 
@@ -15,7 +15,7 @@
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a5e0d98631b8db73492d1382866627738a880fa5 $";
 
 static void logssl(char *s)
 {

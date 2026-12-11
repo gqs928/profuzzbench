@@ -13,7 +13,7 @@ use Getopt::Long;
 use Scm; # This is from spawnd/perl/ ...
 #use Data::HexDump;
 
-my $version = '$Id$';
+my $version = '$Id: 1dd3ff5e3727d11e85532f6dc82d47080bff7439 $';
 
 # Defaults. Can be overridden with --defaults=<file>
 # E.g.

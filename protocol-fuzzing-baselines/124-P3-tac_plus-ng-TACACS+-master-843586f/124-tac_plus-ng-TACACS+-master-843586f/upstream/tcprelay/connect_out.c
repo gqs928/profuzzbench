@@ -3,13 +3,13 @@
  * (C)1999-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 4a7e71362fd5025d966fd0714e0202687e2ba367 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4a7e71362fd5025d966fd0714e0202687e2ba367 $";
 
 static int select_peer(struct context *ctx, int cur)
 {

@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 2d1a6164d4da82462a9a15502e515d3d756c6c03 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 2d1a6164d4da82462a9a15502e515d3d756c6c03 $";
 
 void h_rang(struct context *ctx, char *arg)
 {

@@ -2,7 +2,7 @@
  * debug.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: b839f200115ca0bb78478ca6edf6471ae1301f28 $
  *
  */
 
@@ -10,7 +10,7 @@
 #define __attribute__(A)
 #endif				/* __GNUC__ */
 
-static const char debugrcsid[] __attribute__((used)) = "$Id$";
+static const char debugrcsid[] __attribute__((used)) = "$Id: b839f200115ca0bb78478ca6edf6471ae1301f28 $";
 
 #define _DEBUG_MAIN_
 #include <stdio.h>

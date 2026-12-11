@@ -3,13 +3,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 84c9b687d3906811762c62b4722170973f5a51a4 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 84c9b687d3906811762c62b4722170973f5a51a4 $";
 
 #define MODE_PORT 0
 #define MODE_LPRT 1

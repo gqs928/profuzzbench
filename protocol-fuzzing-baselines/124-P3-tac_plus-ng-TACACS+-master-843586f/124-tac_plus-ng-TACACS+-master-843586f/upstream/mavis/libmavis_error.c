@@ -11,7 +11,7 @@
  *     file = /var/tmp/mavis_failure # use this file for counting
  * }
  '
- * $Id$
+ * $Id: f5d8f64564eb5d075a69e3efe209d07f47d05ba4 $
  */
 
 #define MAVIS_name "error"
@@ -26,7 +26,7 @@
 #include "debug.h"
 #include "log.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f5d8f64564eb5d075a69e3efe209d07f47d05ba4 $";
 
 #define MAVIS_CTX_PRIVATE	\
   char *path;			\

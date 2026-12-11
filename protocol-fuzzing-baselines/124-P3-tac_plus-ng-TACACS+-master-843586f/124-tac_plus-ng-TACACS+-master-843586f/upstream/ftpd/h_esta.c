@@ -4,13 +4,13 @@
  * (C)2002-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 6a5ee943e824c49fe43afa79580a6e25b25ffa2e $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 6a5ee943e824c49fe43afa79580a6e25b25ffa2e $";
 
 void h_esta(struct context *ctx, char *arg __attribute__((unused)))
 {

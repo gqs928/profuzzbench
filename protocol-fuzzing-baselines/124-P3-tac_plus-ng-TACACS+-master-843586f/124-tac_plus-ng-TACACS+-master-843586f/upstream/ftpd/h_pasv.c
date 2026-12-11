@@ -2,13 +2,13 @@
  * h_pasv.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 315857eb8698def9f362854b654c2cc07c851c66 $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 315857eb8698def9f362854b654c2cc07c851c66 $";
 
 #define MODE_PASV 0
 #define MODE_LPSV 1

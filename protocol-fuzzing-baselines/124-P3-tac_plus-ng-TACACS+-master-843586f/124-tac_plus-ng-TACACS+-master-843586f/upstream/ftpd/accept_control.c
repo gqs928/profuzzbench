@@ -2,7 +2,7 @@
  * accept_control.c
  * (C)1997-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: c566cd043ba59fa14ecab79cf0cf398217d71003 $
  *
  */
 
@@ -16,7 +16,7 @@
 #include "misc/ssl_init.h"
 #endif
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: c566cd043ba59fa14ecab79cf0cf398217d71003 $";
 
 void print_banner(struct context *ctx)
 {

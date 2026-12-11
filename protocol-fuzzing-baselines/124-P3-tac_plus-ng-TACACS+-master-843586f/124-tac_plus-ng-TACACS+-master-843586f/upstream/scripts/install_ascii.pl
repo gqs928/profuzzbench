@@ -3,7 +3,7 @@
 # (C)2011 by Marc Huber <Marc.Huber@web.de>
 # All rights reserved.
 #
-# $Id$
+# $Id: 2dfc8e2e50b4df49bebdfe2a574ce90b1d29412c $
 
 use strict;
 use Digest::MD5 qw(md5_hex);

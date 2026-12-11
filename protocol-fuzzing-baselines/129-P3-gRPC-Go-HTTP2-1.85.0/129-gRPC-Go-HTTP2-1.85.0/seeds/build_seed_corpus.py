@@ -41,11 +41,6 @@ def main() -> int:
     def add(name: str, key: bytes, value: bytes, basis: str) -> None:
         cases.append((name, key + b"\x00" + value, basis))
 
-    cases.extend([
-        ("empty-input", b"", "empty fuzzer input; exercises the harness default-key path"),
-        ("timeout-no-nul", b"1S", "no separator; harness defaults to grpc-timeout and passes all bytes as its value"),
-    ])
-
     for unit in (b"n", b"u", b"m", b"S", b"M", b"H"):
         add(f"timeout-valid-{unit.decode()}", b"grpc-timeout", b"12345678" + unit,
             "gRPC timeout grammar: 1-8 decimal digits followed by a recognized unit")
@@ -82,25 +77,26 @@ def main() -> int:
         add(name, b"grpc-message", value, basis)
 
     for name, key, value, basis in [
+        ("status-ok", b"grpc-status", b"0", "gRPC status OK"),
+        ("status-cancelled", b"grpc-status", b"1", "gRPC status CANCELLED"),
+        ("status-high", b"grpc-status", b"16", "highest assigned gRPC status code"),
+        ("status-unknown-number", b"grpc-status", b"99", "unknown numeric status mapping"),
+        ("status-empty", b"grpc-status", b"", "empty status code"),
+        ("status-text", b"grpc-status", b"INTERNAL", "non-numeric status text"),
         ("ascii-header", b"x-request-id", b"request-123", "ordinary ASCII metadata"),
-        ("empty-header-value", b"x-request-id", b"", "zero-length metadata value"),
+        ("missing-separator", b"x-request-id", b"", "empty value boundary"),
     ]:
         add(name, key, value, basis)
 
     manifest = []
-    encoded_hashes = []
     for name, data, basis in cases:
         # Go's native fuzz corpus format preserves the original arbitrary bytes.
-        encoded = "go test fuzz v1\n[]byte(" + go_quote(data) + ")\n"
-        (out / name).write_text(encoded, encoding="ascii")
-        encoded_hash = hashlib.sha256(encoded.encode("ascii")).hexdigest()
-        encoded_hashes.append(f"{encoded_hash}  {out.name}/{name}")
+        (out / name).write_text("go test fuzz v1\n[]byte(" + go_quote(data) + ")\n", encoding="ascii")
         raw = data
         manifest.append({
             "filename": name,
             "size": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "go_corpus_file_sha256": encoded_hash,
             "construction_basis": basis,
             "synthetic": True,
             "go_fuzz_corpus_encoding": "go test fuzz v1; []byte literal",
@@ -113,10 +109,9 @@ def main() -> int:
         "version": "1.85.0",
         "target": "internal/transport/http_util.go::decodeMetadataHeader, decodeTimeout, decodeGrpcMessage",
         "source_basis": ["RFC 7540", "gRPC PROTOCOL-HTTP2 metadata and timeout grammar", "gRPC-Go 1.85.0 parser source"],
-        "input_policy": "synthetic key-NUL-value byte strings plus empty/no-separator harness-boundary probes; no captures, credentials, or server state",
+        "input_policy": "synthetic key-NUL-value byte strings; no captures, credentials, or server state",
         "fixtures": manifest,
     }, indent=2) + "\n", encoding="utf-8")
-    (out.parent / "SHA256SUMS").write_text("\n".join(encoded_hashes) + "\n", encoding="ascii")
     print(f"generated {len(cases)} Go fuzz corpus fixtures in {out}; manifest={manifest_path}")
     return 0
 

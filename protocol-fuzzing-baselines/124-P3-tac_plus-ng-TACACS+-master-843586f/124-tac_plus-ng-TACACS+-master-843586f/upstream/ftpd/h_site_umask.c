@@ -4,13 +4,13 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 2daa796750bf65979c502e5b3cc484fe4c21370b $
  *
  */
 
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 2daa796750bf65979c502e5b3cc484fe4c21370b $";
 
 void h_site_umask(struct context *ctx, char *arg)
 {

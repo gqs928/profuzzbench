@@ -40,7 +40,7 @@
 #include "headers.h"
 #include "misc/buffer.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 4f55fa4e65cd13fb2b24fa51b312628f05337f19 $";
 
 int tac_exit(int status)
 {

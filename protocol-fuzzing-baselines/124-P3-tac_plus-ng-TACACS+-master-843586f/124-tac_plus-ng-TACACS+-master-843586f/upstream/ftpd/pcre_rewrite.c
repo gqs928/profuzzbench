@@ -3,7 +3,7 @@
  * (C)1999-2011 Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 0f69fa4a1728205f4d4a4503b606ab84ecd89d1d $
  *
  */
 
@@ -15,7 +15,7 @@
 #endif
 #include "headers.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 0f69fa4a1728205f4d4a4503b606ab84ecd89d1d $";
 
 #ifdef WITH_PCRE2
 struct pcre_rule {

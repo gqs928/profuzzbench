@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: f6800ffaa9a54cdec9493720ebb4c32deefcc0d9 $
  *
  */
 
@@ -11,7 +11,7 @@
 #include <stdarg.h>
 #include <arpa/telnet.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: f6800ffaa9a54cdec9493720ebb4c32deefcc0d9 $";
 
 /*
  * For data written to the command channel we need to follow

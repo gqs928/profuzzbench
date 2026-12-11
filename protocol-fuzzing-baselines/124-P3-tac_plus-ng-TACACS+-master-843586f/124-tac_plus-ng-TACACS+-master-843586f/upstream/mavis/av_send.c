@@ -4,7 +4,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 964f9e60a894c8c09c143409871fab7e5fff19b6 $
  *
  */
 
@@ -21,7 +21,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 964f9e60a894c8c09c143409871fab7e5fff19b6 $";
 
 int av_send(av_ctx * ac, int sock, sockaddr_union * sa, struct blowfish_ctx *blowfish)
 {

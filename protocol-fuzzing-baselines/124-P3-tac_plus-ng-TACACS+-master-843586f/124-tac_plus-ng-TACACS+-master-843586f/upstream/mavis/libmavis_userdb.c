@@ -3,7 +3,7 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: a0b3803d90502892c220a488f3e7195a120f3d6a $
  *
  */
 
@@ -21,7 +21,7 @@
 #include <grp.h>
 #include <dlfcn.h>
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: a0b3803d90502892c220a488f3e7195a120f3d6a $";
 
 #define MAVIS_CTX_PRIVATE	\
 	rb_tree_t *usertable;

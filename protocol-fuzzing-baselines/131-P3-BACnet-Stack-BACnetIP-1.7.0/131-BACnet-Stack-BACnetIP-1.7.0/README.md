@@ -18,3 +18,6 @@ Run logs, mutated corpora, and crash artifacts are retained under `results/`.
 Coverage counters are libFuzzer edge counters, not network-state or protocol
 state coverage. The formal result is accepted only after the run completes,
 replay and smoke checks finish, and the acceptance report records all outputs.
+
+
+A package-level `./run.sh OUTDIR DURATION_SECONDS SEED` delegates to the direct-drive supplement under `direct-udp/`. It sends fuzz inputs over real loopback UDP in BACnet/IP BVLC envelopes through upstream `bip_receive()` and `my_routing_npdu_handler()`. See `ACCEPTANCE-DIRECT-UDP.md`; the historical parser-only run remains separately recorded.

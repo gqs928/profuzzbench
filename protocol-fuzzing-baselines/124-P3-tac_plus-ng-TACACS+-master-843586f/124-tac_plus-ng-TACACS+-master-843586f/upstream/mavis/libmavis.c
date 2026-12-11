@@ -2,7 +2,7 @@
  * libmavis.c
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  *
- * $Id$
+ * $Id: 7fe865d2e22e9fa312bfdcdc9a6294d33aadd710 $
  *
  */
 
@@ -24,7 +24,7 @@
 #include "mavis.h"
 #include "misc/version.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 7fe865d2e22e9fa312bfdcdc9a6294d33aadd710 $";
 
 int mavis_method_add(mavis_ctx **mcx, struct io_context *ioctx, char *path, char *id)
 {

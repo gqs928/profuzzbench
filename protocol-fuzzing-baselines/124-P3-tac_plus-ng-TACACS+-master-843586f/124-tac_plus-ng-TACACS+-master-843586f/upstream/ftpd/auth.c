@@ -4,14 +4,14 @@
  * (C)1998-2011 by Marc Huber <Marc.Huber@web.de>
  * All rights reserved.
  *
- * $Id$
+ * $Id: 10837fdcea8fc6267de44c9dd0ce6d00024ee9f8 $
  *
  */
 
 #include "headers.h"
 #include "mavis/groups.h"
 
-static const char rcsid[] __attribute__((used)) = "$Id$";
+static const char rcsid[] __attribute__((used)) = "$Id: 10837fdcea8fc6267de44c9dd0ce6d00024ee9f8 $";
 
 static void auth_mavis_sync(struct context *, av_ctx *);
 
