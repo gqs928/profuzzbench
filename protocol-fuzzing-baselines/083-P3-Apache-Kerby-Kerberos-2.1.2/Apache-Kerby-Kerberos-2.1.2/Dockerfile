@@ -5,22 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates maven openjdk-17-jdk-headless unzip \
     && rm -rf /var/lib/apt/lists/*
 
-ARG MAVEN_VERSION=3.10.0
-ARG MAVEN_SHA512=908b1501bfb420bf7c8affb855534a9c407fd6099367bfb9f2f2dcb8e9799102bffb84518cde74c679bd76870247c6528683abdd620581bffa90f95d92d175aa
-COPY build-tools/HttpGet.java /tmp/HttpGet.java
-RUN javac -d /tmp /tmp/HttpGet.java \
-    && java -cp /tmp HttpGet \
-      "https://dlcdn.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz" \
-      "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz" \
-    && java -cp /tmp HttpGet \
-      "https://downloads.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz.sha512" \
-      "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz.sha512" \
-    && test "$(awk '{print $1}' "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz.sha512")" = "$MAVEN_SHA512" \
-    && printf '%s  %s\n' "$MAVEN_SHA512" "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz" | sha512sum -c - \
-    && tar -xzf "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz" -C /opt \
-    && rm "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz" "/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz.sha512"
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-ENV PATH="/opt/apache-maven-3.10.0/bin:${JAVA_HOME}/bin:${PATH}"
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 RUN java -version && javac -version && mvn -version
 
 COPY source/kerby-all-2.1.2-source-release.zip /tmp/kerby-source.zip
@@ -33,7 +19,7 @@ RUN mkdir -p /opt/src /opt/benchmark/jazzer /opt/benchmark/classes \
 
 WORKDIR /opt/src/kerby-all-2.1.2
 RUN mvn -B -Dmaven.wagon.http.retryHandler.count=5 -DskipTests \
-       -pl kerby-kerb/kerb-core -am \
+       -pl kerby-kerb/kerb-server -am \
        org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile
 
 COPY build-tools/vendor/byte-buddy-1.18.3/ /tmp/byte-buddy-1.18.3/
@@ -47,23 +33,25 @@ RUN printf '%s  %s\n' \
     && cp -a /tmp/byte-buddy-1.18.3/. /root/.m2/repository/net/bytebuddy/byte-buddy/1.18.3/ \
     && rm -rf /tmp/byte-buddy-1.18.3
 
-RUN mvn -B -Dmaven.wagon.http.retryHandler.count=5 -f kerby-kerb/kerb-core/pom.xml \
+RUN mvn -B -Dmaven.wagon.http.retryHandler.count=5 -f kerby-kerb/kerb-server/pom.xml \
        org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
        -DincludeScope=runtime -DexcludeArtifactIds=byte-buddy \
        -Dmdep.outputFile=/opt/benchmark/kerby-deps.cp
 
 COPY seeds/ /opt/benchmark/seeds/
 COPY harness/ /opt/benchmark/harness/
-RUN javac --release 8 \
-       -cp "kerby-kerb/kerb-core/target/classes:$(cat /opt/benchmark/kerby-deps.cp)" \
+RUN find . -type d -path '*/target/classes' -print | paste -sd: > /opt/benchmark/kerby-classes.cp \
+    && javac --release 8 \
+       -cp "$(cat /opt/benchmark/kerby-classes.cp):$(cat /opt/benchmark/kerby-deps.cp)" \
        -d /opt/benchmark/classes \
        /opt/benchmark/harness/KerbyMessageFuzzer.java \
+       /opt/benchmark/harness/KerbyKdcUdpFuzzer.java \
        /opt/benchmark/harness/KerbyEmptyInputReproducer.java \
     && mkdir -p /opt/benchmark/smoke-corpus \
     && cp /opt/benchmark/seeds/upstream/asreq.der /opt/benchmark/smoke-corpus/ \
     && /opt/benchmark/jazzer/jazzer \
-       --cp="/opt/benchmark/classes:kerby-kerb/kerb-core/target/classes:$(cat /opt/benchmark/kerby-deps.cp)" \
-       --target_class=baseline.KerbyMessageFuzzer -runs=1 /opt/benchmark/smoke-corpus
+       --cp="/opt/benchmark/classes:$(cat /opt/benchmark/kerby-classes.cp):$(cat /opt/benchmark/kerby-deps.cp)" \
+       --target_class=baseline.KerbyKdcUdpFuzzer -runs=1 /opt/benchmark/smoke-corpus
 
 COPY runner/ /opt/benchmark/runner/
 WORKDIR /opt/benchmark

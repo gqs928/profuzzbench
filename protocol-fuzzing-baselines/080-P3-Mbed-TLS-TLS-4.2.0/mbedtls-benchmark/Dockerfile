@@ -14,6 +14,7 @@ RUN python3 -c "import glob, site, zipfile; target=site.getsitepackages()[0]; [z
     && rm -rf /tmp/wheels
 
 COPY source/mbedtls-4.2.0.tar.bz2 /tmp/mbedtls-4.2.0.tar.bz2
+COPY runner/run-container.sh /opt/benchmark/run-container.sh
 RUN mkdir -p /opt/src && tar -xjf /tmp/mbedtls-4.2.0.tar.bz2 -C /opt/src \
     && rm /tmp/mbedtls-4.2.0.tar.bz2
 
@@ -32,4 +33,5 @@ RUN cmake -S . -B build -DENABLE_TESTING=ON -DMBEDTLS_FATAL_WARNINGS=OFF \
     && install -D -m 0644 programs/fuzz/corpuses/server /opt/mbedtls/seeds/server
 
 WORKDIR /opt/mbedtls
+RUN chmod 0755 /opt/benchmark/run-container.sh
 CMD ["./fuzz_server", "-runs=1", "seeds"]

@@ -57,6 +57,26 @@ def validate() -> dict:
     require_status(preflight / "runner-status.txt", "fuzzer_exit_status", "0")
     require_status(formal / "runner-status.txt", "fuzzer_exit_status", "0")
 
+    direct_preflight = ROOT / "results/direct-udp-preflight-jvm512-20261209"
+    direct_formal = ROOT / "results/direct-udp-formal-30m-jvm512-20261209"
+    direct_replay = ROOT / "results/direct-udp-corpus-replay-20261209"
+    require_status(direct_preflight / "runner-status.txt", "fuzzer_exit_status", "0")
+    require_status(direct_formal / "runner-status.txt", "fuzzer_exit_status", "0")
+    require_status(direct_replay / "runner-status.txt", "fuzzer_exit_status", "0")
+    direct_log = (direct_formal / "host-console.log").read_text(errors="replace")
+    preflight_log = (direct_preflight / "host-console.log").read_text(errors="replace")
+    replay_log = (direct_replay / "host-console.log").read_text(errors="replace")
+    if "Done 6181044 runs in 1801 second(s)" not in direct_log:
+        raise RuntimeError("accepted direct UDP campaign did not reach 1,800 engine seconds")
+    if "kerby_udp_drive: datagrams=6181043 replies=6154623" not in direct_log:
+        raise RuntimeError("accepted direct UDP campaign request/reply counters do not match")
+    if "kerby_udp_drive: datagrams=196975 replies=195990" not in preflight_log:
+        raise RuntimeError("direct UDP preflight did not verify KDC replies")
+    if "Done 601 runs in 2 second(s)" not in replay_log or "kerby_udp_drive: datagrams=600 replies=502" not in replay_log:
+        raise RuntimeError("fresh direct UDP corpus replay did not complete as recorded")
+    if list((direct_formal / "artifacts").glob("*")):
+        raise RuntimeError("accepted direct UDP formal run contains crash/timeout artifacts")
+
     preflight_log = (ROOT / "results/preflight-60s.host-console.log").read_text(errors="replace")
     formal_log = (ROOT / "results/formal-30m.host-console.log").read_text(errors="replace")
     merge_log = (formal / "merge-replay.log").read_text(errors="replace")
@@ -91,7 +111,7 @@ def validate() -> dict:
 
 
 def collect_files() -> list[Path]:
-    names = ["ACCEPTANCE.md", "Dockerfile", "README.md", "package.py", "build-tools", "harness", "runner", "seeds", "source", "results"]
+    names = ["ACCEPTANCE.md", "DIRECT-DRIVE.md", "Dockerfile", "README.md", "build.sh", "replay.sh", "run.sh", "package.py", "build-tools", "harness", "runner", "seeds", "source", "results"]
     files: list[Path] = []
     for name in names:
         path = ROOT / name

@@ -1,9 +1,10 @@
-# libssh 0.12.2 SSH server fuzz benchmark
+# libssh 0.12.2 SSH server protocol-input fuzz benchmark
 
 This package benchmarks the latest stable libssh release using the upstream
-`ssh_server_fuzzer` target for a single 30-minute libFuzzer campaign. The
-upstream harness sends mutated SSH peer input through the libssh server state
-machine over a local `socketpair`; it does not expose a TCP listener. The
+`ssh_server_fuzzer` target for a 30-minute libFuzzer campaign. The
+upstream harness sends mutated SSH wire-format peer input through the libssh
+server state machine over a local `socketpair`, using the production
+`ssh_bind_accept_fd`/key-exchange/event-loop path; it does not expose a TCP listener. The
 upstream fuzzing mode enables the `none` cipher/MAC so runs can progress past
 SSH key exchange reproducibly, and disables `exec()` support to keep fuzzed
 configuration and channel behavior from invoking external commands.
@@ -37,5 +38,9 @@ and 526 MB peak RSS; the process exited 0 with no ASan/UBSan errors or artifact
 files. The preflight completed in 62 seconds with 50,606 executions and no
 sanitizer errors. The source verification, final build lock, and exact image
 metadata are recorded in `build-evidence/`. These metrics describe the
-in-process SSH server parser target and are not TCP throughput or network-daemon
+in-process SSH server protocol target and are not TCP throughput or network-daemon
 coverage. `ACCEPTANCE.md` records the full run criteria and results.
+
+## Standard run entry
+
+Build the pinned container with `./build.sh`, then run the in-process campaign with `./run.sh OUTDIR DURATION_SECONDS SEED`. For example: `./run.sh ./results/run-30m 1800 1`. The seed is passed to libFuzzer; each input is treated as SSH peer wire data and enters the production server protocol state machine over a socketpair, without a TCP listener.

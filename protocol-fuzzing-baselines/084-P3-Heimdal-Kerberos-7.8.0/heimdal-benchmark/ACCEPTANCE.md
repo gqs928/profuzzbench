@@ -1,10 +1,10 @@
-# Heimdal 7.8.0 Kerberos KDC request decoder — acceptance
+# Heimdal 7.8.0 Kerberos KDC request dispatcher — acceptance
 
 ## Version and scope
 
-The target is the Heimdal 7.8.0 ASN.1 decoder used by the KDC for Kerberos AS-REQ and TGS-REQ messages: `decode_AS_REQ` and `decode_TGS_REQ`. The official Heimdal release archive is `source/heimdal-7.8.0.tar.gz`, SHA-256 `fd87a207846fa650fd377219adc4b8a8193e55904d8a752c2c3715b4155d8d38`; it matches the release source hash. Heimdal 7.8 was the latest release shown on the official release page when checked on 2026-11-15.
+The primary direct-drive target is Heimdal 7.8.0's production KDC dispatcher, `krb5_kdc_process_request`, which routes each fuzz input through the production KDC service handlers. The harness supplies loopback peer metadata and collects the generated reply in-process. It does not open a UDP/TCP listener or complete an authenticated Kerberos exchange. The official Heimdal release archive is `source/heimdal-7.8.0.tar.gz`, SHA-256 `fd87a207846fa650fd377219adc4b8a8193e55904d8a752c2c3715b4155d8d38`; it matches the release source hash. Heimdal 7.8 was the latest release shown on the official release page when checked on 2026-11-15.
 
-This is an in-process parser benchmark. The harness calls the generated request decoders, initializes each output structure to zero, and frees it after each call. It does not start a KDC or open a network listener. Therefore server readiness, AFLNet stability/bitmap, network queue replay, and source-line coverage are not measured. `cov` and `ft` below are libFuzzer counters/features.
+The accepted 30-minute run described below is the earlier ASN.1 decoder profile and is retained as historical component evidence; it does not cover the KDC dispatcher. The new dispatcher campaign and its direct-input replay are recorded separately below. `cov` and `ft` are libFuzzer counters/features, not source-line coverage.
 
 ## Build and seed decisions
 
@@ -13,6 +13,18 @@ The image uses Ubuntu 24.04, Clang 17, libFuzzer, and AddressSanitizer. Configur
 The generated code tools need `ASAN_OPTIONS=detect_leaks=0` during build steps, so that setting is scoped only to those build commands. The final fuzzer runs with AddressSanitizer enabled and default runtime leak checking. The final image build checks that `ASAN_SYMBOLIZER_PATH` is executable and that the target has no unresolved shared libraries.
 
 The four seed inputs come from Apache Kerby 2.1.2 official codec tests: AS-REQ, TGS-REQ, and two PKINIT AS-REQ messages. Kerby's test helper decodes the two ASCII-hex fixtures to the exact DER bytes supplied to its decoder; those bytes are stored unchanged here. No fields were synthesized, and reply messages were excluded because this target accepts KDC requests. Per-file lengths and hashes are in `seeds/cross-implementation/kerby-2.1.2/SEED_MANIFEST.tsv` and `SHA256SUMS.txt`.
+
+## KDC dispatcher short check and finding
+
+The dispatcher harness calls `krb5_kdc_process_request` for each input. Counters distinguish inputs, inputs claimed by a KDC service handler (`return != -1`), and non-empty replies. The 10-second diagnostic run with LeakSanitizer disabled completed 780,128 inputs (cov=1461, ft=1934), of which 42,679 were claimed and produced replies; exit status 0, no ASan error or crash artifact. This diagnostic run is not a sanitizer-clean acceptance because leak checking was disabled.
+
+The separate LeakSanitizer-enabled run stopped after 29,229 executions with exit status 77 and a reproducible 7-byte leak in `decode_PA_FX_FAST_REQUEST`, reached from `_kdc_fast_unwrap_request` via `_kdc_as_rep`, `kdc_as_req`, and `krb5_kdc_process_request`. The minimized artifact is `results/kdc-dispatcher-smoke-r2-20261209/artifacts/leak-5992250ebf012298912331728d5b74ff12efc618`. This is retained as a target finding; it is not suppressed or represented as a clean pass.
+
+The packaged `run.sh` entry was rebuilt and exercised for 11 seconds: 737,007 calls, 37,281 claimed requests and replies, exit 0, and no artifact on that run. A new process replaying the exact saved leak sample with LeakSanitizer enabled exited 77 and reproduced the same 7-byte allocation at `decode_PA_FX_FAST_REQUEST` line 17443, with the call stack continuing through `_kdc_fast_unwrap_request`, `_kdc_as_rep`, `kdc_as_req`, and the production dispatcher. The nondeterministic short run does not erase this exact sample reproduction.
+
+The new 30-minute dispatcher campaign ran from `2026-12-10T04:12:53.085800041Z` through `2026-12-10T04:42:54.742123652Z` (1,801 engine seconds). It completed with exit status 0, 121,789,878 executions, 1,663 new units, `cov=1740`, `ft=2427`, and peak RSS 530 MiB. The container was not OOM-killed. AddressSanitizer reported no error; LeakSanitizer was disabled for this campaign, so the separately reproduced 7-byte leak remains an unresolved finding and prevents calling the result sanitizer-clean.
+
+A fresh-process replay loaded all 488 persisted formal corpus files and completed 503 dispatcher calls (`-runs=488` includes libFuzzer's initial corpus pass plus its run budget), with 210 service-handler claims and 209 non-empty replies, exit 0, no ASan artifact. LeakSanitizer was disabled for replay for the same reason. The independent LeakSanitizer-on short run remains the leak reproducer. Replay logs, corpus, commands, statuses, and run metadata are under `results/kdc-dispatcher-formal-30m-20261209/`.
 
 ## Preflight
 

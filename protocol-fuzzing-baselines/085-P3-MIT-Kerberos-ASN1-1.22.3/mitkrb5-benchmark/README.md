@@ -24,3 +24,7 @@ After build, the build script runs a one-input smoke. For a separate short campa
 `fuzz_asn` uses libFuzzer counters (`cov`, `ft`, executions, corpus units), not source line coverage. KDC readiness, listener checks, AFLNet stability/bitmap, and network queue replay are not applicable to this parser-only target. Original seeds remain under `seeds/`; each run works on a copy under `results/<run>/corpus/`.
 
 The framework lessons from this implementation are recorded only in the central `基准化经验库.md`, not duplicated in this protocol package.
+
+## Standard run entry
+
+Build the fuzzer with `./build.sh`, then use `./run.sh OUTDIR DURATION_SECONDS SEED`. For example: `./run.sh ./results/run-30m 1800 1`. The seed is passed to libFuzzer; the target remains the in-process Kerberos ASN.1 codec.

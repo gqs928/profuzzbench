@@ -2,7 +2,7 @@
 
 ## Scope
 
-The benchmark uses the upstream `programs/fuzz/fuzz_server.c` libFuzzer target. It exercises Mbed TLS TLS server handshake parsing in-process; it does not start a TCP listener or perform an end-to-end client/server handshake. The upstream `programs/fuzz/corpuses/server` seed is preserved byte-for-byte.
+The benchmark uses the upstream `programs/fuzz/fuzz_server.c` libFuzzer target. Each TLS peer input enters the production Mbed TLS server implementation through its fuzz BIO, `mbedtls_ssl_handshake`, and (after a successful handshake) `mbedtls_ssl_read`. It does not start a TCP listener or perform an external client/server handshake. The upstream `programs/fuzz/corpuses/server` seed is preserved byte-for-byte.
 
 ## Build and run
 
@@ -16,6 +16,8 @@ The benchmark uses the upstream `programs/fuzz/fuzz_server.c` libFuzzer target. 
 ## Result
 
 The formal run exited 0 after 3,692,856 executions at 2,050 executions/second. The last progress record reported `cov=1984`, `ft=4004`; libFuzzer final statistics reported 1,587 new units and 680 MiB peak RSS. The saved final corpus contains 569 files (239,282 bytes). No crash artifact or ASan/UBSan report was found.
+
+The 60-second preflight and 1,801-second formal campaign use the same upstream server-role fuzzer path. Source review confirms the input is consumed by the production TLS server handshake/read APIs through the fuzz BIO, which satisfies direct protocol-parser/state-machine input scope without claiming TCP transport coverage.
 
 A separate libFuzzer merge/replay pass processed all 569 saved corpus files against the same image and exited 0 without sanitizer reports. See `results/replay-validation/replay.json` and `replay.log`. The merge-run counters describe that separate pass and should not be compared directly with the formal-run cov/ft.
 

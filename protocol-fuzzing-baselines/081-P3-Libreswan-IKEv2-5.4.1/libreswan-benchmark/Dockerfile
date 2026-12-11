@@ -1,7 +1,9 @@
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
+ARG UBUNTU_MIRROR=http://archive.ubuntu.com/ubuntu
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g; s|http://security.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" /etc/apt/sources.list.d/ubuntu.sources && \
+    apt-get update && apt-get install -y --no-install-recommends \
     build-essential bison ca-certificates flex libcap-ng-dev libcurl4-openssl-dev \
     libevent-dev libldns-dev libnss3-dev libnss3-tools libpam0g-dev \
     libseccomp-dev libsystemd-dev libunbound-dev pkg-config python3 iproute2 xmlto \

@@ -21,3 +21,7 @@ features, 2,277 exec/s, and 484 MB peak RSS. The process exited 0 with no
 AddressSanitizer findings or artifact files. `ACCEPTANCE.md` contains the
 complete evidence. This is upstream fuzzing mode, which relaxes crypto checks;
 it does not measure a production TLS server.
+
+## Standard run entry
+
+Build the pinned container with `./build.sh`, then run the in-process campaign with `./run.sh OUTDIR DURATION_SECONDS SEED`. For example: `./run.sh ./results/run-30m 1800 1`. The seed is passed to libFuzzer; this target remains the upstream in-process TLS server state-machine fuzzer, with no TCP listener.

@@ -13,3 +13,10 @@ Status: benchmark and target acceptance passed; final package and image cleanup 
 - Delivery: candidate ZIP passed CRC and SHA-256 validation before cleanup; final ZIP is CRC-tested and accompanied by a SHA-256 sidecar. The exact 976,158,928-byte dedicated image had zero container references, was removed by image ID with `--no-prune`, and both image ID and tag were confirmed absent; see `build-logs/cleanup.json`.
 
 Framework experience is maintained only in the central aggregated experience library. This package contains no per-protocol experience entry.
+
+
+## Unified-entry check — 2026-12-09
+
+The new `run.sh OUTDIR DURATION_SECONDS SEED` entry passed a 10-second direct-drive check. Pre/post SMTP smoke completed the full envelope and DATA exchange. AFLNet ran 26 executions over 8 response paths and found 1 new IPSM path; it recorded no crash or hang. The wrapper exit code 124 is the expected duration-timer completion, while AFLNet exited 0. Independent queue replay passed 13/13 inputs, 55 SMTP commands, and both DATA transactions with no timeout or connection error. The same-path accepted 1,800-second formal run is reused; no formal campaign was repeated. Detailed files are in `results/direct-entry-10s-20261209/`.
+
+The rebuilt image kept the pinned Ubuntu base digest. Because Docker Hub direct access was refused, the build used the official JAIST Ubuntu mirror over HTTP with APT signature verification enabled. Exact package inventory and build parameters are archived under `build-logs/`. `build.sh` now accepts optional `UBUNTU_MIRROR` and `DOCKER_BUILD_NETWORK` settings; defaults retain the original archive and Docker network.

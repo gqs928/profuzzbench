@@ -34,3 +34,10 @@ An independent read-only libFuzzer merge/replay processed all 401 final run-corp
 
 The result covers the upstream in-process ASN.1 routines only. It does not measure KDC readiness, Kerberos exchanges over a socket, AFLNet stability/bitmap, or service-level replay. The earlier timeout remains an unconfirmed, non-reproducing diagnostic event; the accepted no-contention retry is the formal result.
 
+
+
+## Unified-entry direct-drive check (2026-12-09)
+
+The newly added unified `run.sh OUTDIR DURATION_SECONDS SEED` entry was exercised with a requested duration of 3 seconds and seed 85. The locked upstream `fuzz_asn` binary completed 74,950 libFuzzer executions in 4 seconds (`cov=1306`, `ft=2640`, 532 new units, 495 MiB peak RSS), wrapper exit 0. No crash, timeout, sanitizer, or runtime-error diagnostic was emitted. Full output corpus and log are in `results/direct-drive-entry-check-20261209/`.
+
+The accepted 1,801-second campaign in `results/formal-30m-retry-no-contention/` uses this same `fuzz_asn` production ASN.1 entry path and is reused. This is an in-process ASN.1 protocol-format component profile; it does not claim a KDC listener, wire-level Kerberos exchange, or service-level coverage. Build outputs are omitted from this package; `build.sh` recreates the locked target.

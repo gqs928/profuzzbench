@@ -25,3 +25,7 @@ AFLNet runs in dumb mode with its built-in HTTP response parser and state feedba
 The server binds to the container's `lo` interface. During preflight, passing the numeric bind address `-i 127.0.0.1` triggered a reproducible ASan stack-buffer-overflow in the upstream v5.0.0 interface-to-sockaddr conversion before any test input was sent; five fresh-process replays reproduced it. That diagnostic is preserved in `results/preflight/diagnostics-numeric-bind/`. The formal campaign uses `-i lo`, which keeps the listener on loopback and passes the real handshake/frame smoke without patching upstream code. The numeric-address startup issue is reported separately from fuzz-input findings.
 
 Framework experience for this case is summarized only in the central `基准化经验库.md`; no per-protocol experience entry is duplicated here.
+
+## Standard run entry
+
+Build with `./build.sh`, then use `./run.sh OUTDIR DURATION_SECONDS SEED`. For example: `./run.sh ./results/run-30m 1800 123`. AFLNet's `-s` option selects an algorithm; it is not an RNG seed. The wrapper keeps the accepted profile's algorithm 3 and records the requested seed in `run-parameters.txt`, because this AFLNet build exposes no user RNG-seed option. It waits for the initial seed dry-run to finish before counting the requested active fuzz time.

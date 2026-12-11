@@ -1,21 +1,35 @@
 #!/bin/bash
 set -euo pipefail
 
-mode=${1:-preflight}
-case "$mode" in
-  preflight) duration=60; run=preflight-60s ;;
-  formal) duration=1800; run=formal-30m ;;
-  *) echo "usage: $0 {preflight|formal}" >&2; exit 2 ;;
-esac
-
-base=/results/$run
-rm -rf "$base"
+if [[ $# -eq 3 ]]; then
+  base=$1
+  duration=$2
+  seed=$3
+  mode=standard-entry
+else
+  mode=${1:-preflight}
+  case "$mode" in
+    preflight) duration=60; run=preflight-60s ;;
+    formal) duration=1800; run=formal-30m ;;
+    *) echo "usage: $0 {preflight|formal} OR $0 OUTDIR DURATION_SECONDS SEED" >&2; exit 2 ;;
+  esac
+  base=/results/$run
+  seed=20261115
+fi
+[[ "$duration" =~ ^[1-9][0-9]*$ ]] || { echo "duration must be a positive integer in seconds" >&2; exit 2; }
+[[ "$seed" =~ ^[0-9]+$ ]] || { echo "seed must be a non-negative integer" >&2; exit 2; }
+[[ ! -e "$base" || -z "$(find "$base" -mindepth 1 -maxdepth 1 -print -quit)" ]] || {
+  echo "output directory must be empty: $base" >&2
+  exit 2
+}
 mkdir -p "$base/inputs" "$base/crashes" "$base/corpus-seeds"
 cp -a /opt/benchmark/seeds/. "$base/corpus-seeds/"
+printf 'mode=%s\nrequested_seconds=%s\nseed=%s\ntarget=pluto/UDP:500\n' \
+  "$mode" "$duration" "$seed" > "$base/run-parameters.txt"
 
 # Match the upstream scanner's local Pluto test topology.
 ip addr add 192.1.2.23/32 dev lo 2>/dev/null || true
-echo "mode=$mode requested_seconds=$duration seed=20261115 target=pluto/UDP:500" | tee "$base/run.log"
+echo "mode=$mode requested_seconds=$duration seed=$seed target=pluto/UDP:500" | tee "$base/run.log"
 
 start_epoch=$(date +%s)
 deadline=$((start_epoch + duration))
@@ -31,7 +45,7 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
   packet="$base/inputs/$input_id.bin"
   metadata="$base/inputs/$input_id.json"
   python3 /opt/benchmark/runner/mutate_ikev2.py \
-    /opt/benchmark/seeds/upstream 20261115 "$iteration" "$packet" \
+    /opt/benchmark/seeds/upstream "$seed" "$iteration" "$packet" \
     --metadata-output "$metadata"
 
   ipsec start >>"$base/run.log" 2>&1

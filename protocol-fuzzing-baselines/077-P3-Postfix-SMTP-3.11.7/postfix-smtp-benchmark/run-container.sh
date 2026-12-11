@@ -2,7 +2,9 @@
 set -Eeuo pipefail
 OUTDIR=$1
 DURATION=$2
+SEED=${3:-${AFLNET_SEED:-3}}
 [[ $DURATION =~ ^[0-9]+$ ]] || { echo "duration must be integer seconds" >&2; exit 2; }
+[[ $SEED =~ ^[0-9]+$ ]] || { echo "seed selection value must be a non-negative integer" >&2; exit 2; }
 mkdir -p "$OUTDIR"
 [[ -z "$(find "$OUTDIR" -mindepth 1 -maxdepth 1 -print -quit)" ]] || {
   echo "output directory must be empty: $OUTDIR" >&2
@@ -164,11 +166,12 @@ start_server campaign "$OUTDIR/campaign-gcov"
   printf 'target_coverage=GCC gcov counters from Postfix daemon processes, collected separately\n'
   printf 'scope=SMTP command, envelope, DATA framing, and response state; no STARTTLS or external relay\n'
   printf 'duration_seconds=%s\n' "$DURATION"
+  printf 'aflnet_seed_selection_value=%s\n' "$SEED"
 } > "$OUTDIR/run-method.txt"
 printf 'start_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUTDIR/run-times.txt"
 set +e
 /opt/aflnet/afl-fuzz -d -i /work/seeds -x /work/smtp.dict -o "$OUTDIR/aflnet-out" \
-  -N tcp://127.0.0.1/2525 -P SMTP -E -q 3 -s 3 -R -K -D 10000 \
+  -N tcp://127.0.0.1/2525 -P SMTP -E -q 3 -s "$SEED" -R -K -D 10000 \
   -W 250 -w 100000 -m none -t 5000+ -- /opt/aflnet/postfix-fuzz-helper \
   > "$OUTDIR/aflnet.log" 2>&1 &
 FUZZER_PID=$!

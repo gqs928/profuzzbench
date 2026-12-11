@@ -7,7 +7,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
     AFL_NO_AFFINITY=1
 WORKDIR /work
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+ARG UBUNTU_MIRROR=http://archive.ubuntu.com/ubuntu
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g; s|http://security.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" /etc/apt/sources.list.d/ubuntu.sources && \
+    apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake bison build-essential ca-certificates coreutils \
     gcovr gnupg graphviz iproute2 libdb-dev libgraphviz-dev libicu-dev libnsl-dev libssl-dev libtool \
     pkg-config python3 python3-minimal zlib1g-dev \
