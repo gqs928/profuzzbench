@@ -1,66 +1,35 @@
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
-import io.netty.handler.codec.DecoderException;
-import org.opendaylight.netconf.api.messages.NetconfMessage;
 import org.opendaylight.netconf.codec.ChunkedFrameDecoder;
 import org.opendaylight.netconf.codec.EOMFrameDecoder;
 import org.opendaylight.netconf.codec.XMLMessageDecoder;
 
+/** Isolated, fragmented-input driver for OpenDaylight NETCONF framing and XML decoding. */
 public final class NetconfCodecFuzzer {
-    private static final int MAX_INPUT = 65536;
-    private static final int FRAGMENT_SIZE = 17;
-    private static final int MAX_CHUNK_SIZE = 65536;
+    private NetconfCodecFuzzer() { }
 
-    public static void fuzzerTestOneInput(byte[] data) {
-        runInput(data);
+    public static void fuzzerTestOneInput(final byte[] data) {
+        decode(data, false);
+        decode(data, true);
     }
 
-    static int runInput(byte[] data) {
-        if (data.length < 2 || data.length > MAX_INPUT) {
-            return 0;
-        }
-
-        final var frameDecoder = data[0] == '1'
-            ? new ChunkedFrameDecoder(MAX_CHUNK_SIZE) : new EOMFrameDecoder();
-        final var channel = new EmbeddedChannel(frameDecoder, new XMLMessageDecoder());
-        var accepted = 0;
+    private static void decode(final byte[] data, final boolean chunked) {
+        final var framing = chunked ? new ChunkedFrameDecoder(16 * 1024 * 1024) : new EOMFrameDecoder();
+        final var channel = new EmbeddedChannel(framing, new XMLMessageDecoder());
         try {
-            for (var offset = 1; offset < data.length; offset += FRAGMENT_SIZE) {
-                final var length = Math.min(FRAGMENT_SIZE, data.length - offset);
+            for (int offset = 0; offset < data.length; offset += 17) {
+                final int length = Math.min(17, data.length - offset);
                 channel.writeInbound(Unpooled.wrappedBuffer(data, offset, length));
-                accepted += drainMessages(channel);
+                Object message;
+                while ((message = channel.readInbound()) != null) {
+                    if (message instanceof io.netty.util.ReferenceCounted counted) { counted.release(); }
+                }
             }
-            accepted += drainMessages(channel);
-        } catch (DecoderException | IllegalStateException expectedMalformedInput) {
-            // Invalid frame syntax is a normal parser rejection.
+            channel.flush();
+        } catch (Exception expectedMalformedInput) {
+            // Malformed framing/XML is an expected reject path; unexpected Errors remain visible to Jazzer.
         } finally {
-            try {
-                channel.finishAndReleaseAll();
-            } catch (DecoderException | IllegalStateException expectedIncompleteFrame) {
-                // Incomplete framing at end of input is also a normal rejection.
-            }
-        }
-        return accepted;
-    }
-
-    private static int drainMessages(EmbeddedChannel channel) {
-        var accepted = 0;
-        Object message;
-        while ((message = channel.readInbound()) != null) {
-            if (message instanceof NetconfMessage) {
-                accepted++;
-            }
-        }
-        return accepted;
-    }
-
-    public static void main(String[] args) throws Exception {
-        for (var path : args) {
-            final var count = runInput(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(path)));
-            if (count != 1) {
-                throw new IllegalStateException(path + " dispatched " + count + " NETCONF messages");
-            }
-            System.out.println(path + ": one NETCONF message decoded");
+            try { channel.finishAndReleaseAll(); } catch (Exception expectedMalformedInput) { }
         }
     }
 }

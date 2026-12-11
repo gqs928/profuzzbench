@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SRC="$ROOT/source/bird-2.17.1"
-RUN=${RUN_DIR:-"$ROOT/results/current"}
-mkdir -p "$RUN"
-PID_FILE="$RUN/bird.pid"
-SOCKET=${BIRD_CONTROL_SOCKET:-"/tmp/bird-173-${UID}.ctl"}
-LOG="$RUN/bird.log"
-if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
-  kill "$(cat "$PID_FILE")"
-  for _ in $(seq 1 50); do kill -0 "$(cat "$PID_FILE")" 2>/dev/null || break; sleep 0.1; done
-fi
-rm -f "$SOCKET" "$PID_FILE"
-"$SRC/bird" -p -c "$ROOT/bird-bgp.conf" >"$RUN/config-check.log" 2>&1
-"$SRC/bird" -f -c "$ROOT/bird-bgp.conf" -s "$SOCKET" -P "$PID_FILE" \
-  >"$LOG" 2>&1 &
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+RUN_DIR="${RUN_DIR:-$ROOT/run}"
+mkdir -p "$RUN_DIR"
+CONTROL_SOCKET="${BIRD_CONTROL_SOCKET:-/tmp/bird173-$(id -u)-$(basename "$RUN_DIR").ctl}"
+[[ -x "$ROOT/build/bird" ]] || { echo "BIRD binary is missing; run ./build.sh" >&2; exit 66; }
+bash "$ROOT/stop-bird.sh"
+rm -f "$RUN_DIR/bird.pid" "$RUN_DIR/bird.log"
+nohup "$ROOT/build/bird" -f -c "$ROOT/bird-bgp.conf" -P "$RUN_DIR/bird.pid" -s "$CONTROL_SOCKET" >"$RUN_DIR/bird.log" 2>&1 </dev/null &
 pid=$!
-for _ in $(seq 1 100); do
-  kill -0 "$pid" 2>/dev/null || { cat "$LOG" >&2; exit 1; }
-  if test -S "$SOCKET"; then echo "$pid" > "$PID_FILE"; echo "BIRD ready pid=$pid endpoint=127.0.0.1:179"; exit 0; fi
-  sleep 0.1
+printf '%s\n' "$pid" > "$RUN_DIR/bird.pid"
+for _ in {1..150}; do
+  if ! kill -0 "$pid" 2>/dev/null; then cat "$RUN_DIR/bird.log" >&2; exit 1; fi
+  if ss -H -lntp 'sport = :179' 2>/dev/null | grep -Fq "pid=$pid,"; then
+    echo "BIRD ready pid=$pid endpoint=127.0.0.1:179"
+    exit 0
+  fi
+  sleep .02
 done
-cat "$LOG" >&2
-exit 1
+cat "$RUN_DIR/bird.log" >&2; echo "BIRD process $pid did not own the TCP/179 listener" >&2; exit 1

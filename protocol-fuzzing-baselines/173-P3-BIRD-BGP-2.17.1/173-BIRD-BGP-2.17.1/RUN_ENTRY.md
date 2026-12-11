@@ -1,0 +1,5 @@
+# Unified run entry — 173 BIRD BGP
+
+Build with `./build.sh`, then run `./run.sh OUTDIR DURATION_SECONDS SEED`. The profile starts the pinned BIRD 2.17.1 daemon as a passive local BGP peer on loopback TCP/179, drives it using AFLNet's BGP response-state feedback, restarts the daemon between inputs, and records engine logs, queue, and parameters. `SEED` is recorded as metadata because AFLNet's `-s` flag selects a seed algorithm; valid selectors default to state algorithm 3 and seed algorithm 2 and can be set with `AFLNET_STATE_ALGO` / `AFLNET_SEED_ALGO` (values 1–3).
+
+AFLNet black-box response-state feedback is used. A timed stop sends SIGINT to AFLNet and allows its handler and the wrapper to clean up the daemon. The daemon is not instrumented; this profile makes no source-coverage claim. Scope is BGP peer message parsing/state on loopback TCP/179, not route policy or production routing. Run `python3 replay-final-corpus.py --package-root . --formal-dir results/direct-entry-formal-30m-20261210 --output results/direct-entry-final-replay-20261210` to replay the final queue against a fresh BIRD process per unique input.

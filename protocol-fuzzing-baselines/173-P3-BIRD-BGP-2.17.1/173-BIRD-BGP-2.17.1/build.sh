@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-GRAPHVIZ_INCLUDE_ROOT=${GRAPHVIZ_INCLUDE_ROOT:-/usr/include}
-GRAPHVIZ_LIBS=${GRAPHVIZ_LIBS:--ldl -lgvc -lcgraph -lm}
-CFLAGS="-O3 -funroll-loops -Wall -D_FORTIFY_SOURCE=2 -g -Wno-pointer-sign -Wno-unused-result -DAFL_PATH=\\\"/usr/local/lib/afl\\\" -DDOC_PATH=\\\"/usr/local/share/doc/afl\\\" -DBIN_PATH=\\\"/usr/local/bin\\\" -I$GRAPHVIZ_INCLUDE_ROOT"
-make -C "$ROOT/tools/aflnet" AFL_NO_X86=1 CFLAGS="$CFLAGS" \
-  LDFLAGS="$GRAPHVIZ_LIBS" afl-fuzz
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$ROOT/source"
+command -v autoconf >/dev/null; command -v automake >/dev/null; command -v bison >/dev/null; command -v flex >/dev/null; command -v gcc >/dev/null; command -v make >/dev/null
+if [[ ! -d "$SRC/proto/bgp" ]]; then mkdir -p "$SRC"; tar -xzf "$ROOT/bird-2.17.1.tar.gz" --strip-components=1 -C "$SRC"; fi
+(cd "$SRC" && autoreconf -fi && ./configure --disable-client && make -j"${JOBS:-2}" VERSION=2.17.1)
+mkdir -p "$ROOT/build"
+install -m 0755 "$SRC/bird" "$ROOT/build/bird"
+"$ROOT/build/bird" --version | head -n 1

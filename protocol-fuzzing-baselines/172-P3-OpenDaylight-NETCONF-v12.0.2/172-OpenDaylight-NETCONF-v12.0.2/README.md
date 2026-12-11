@@ -1,3 +1,5 @@
-# OpenDaylight NETCONF v12.0.2 profile
+# OpenDaylight NETCONF codec v12.0.2
 
-This profile drives the upstream `netconf-codec` module's EOM and chunked frame decoders followed by `XMLMessageDecoder`, using a fresh Netty `EmbeddedChannel` per input and 17-byte fragments. The shared codec is used by NETCONF clients and servers. SSH transport, device negotiation, and session lifecycle are outside the target. Upstream commit and toolchain archives are locked in `source-lock.json`.
+This package targets OpenDaylight `netconf-codec` framing and XML decoding using fresh Netty `EmbeddedChannel` instances and 17-byte input fragments for both base:1.0 EOM and base:1.1 chunk framing. It does not cover SSH transport, device negotiation, or session lifecycle.
+
+The source archive is locked to commit `9aca3db3bf775a95af9e96eb58f790f9b7f06651`. `fuzz/NetconfCodecFuzzer.java` is the recoverable direct codec entry. The historical 3-second wrapper check is preserved; see `ACCEPTANCE.md` and `RECOVERY-NOTE.md` for evidence provenance and the limits of this reconstructed package.

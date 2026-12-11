@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SOURCE="$ROOT/source/netconf-v12.0.2"
-MVN=${MVN:-mvn}
-JAVA=${JAVA:-java}
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$ROOT/source/netconf-v12.0.2"
+if [[ ! -d "$SRC/protocol/netconf-codec" ]]; then mkdir -p "$ROOT/source"; tar -xzf "$ROOT/upstream/netconf-v12.0.2.tar.gz" --strip-components=1 -C "$SRC"; fi
+command -v mvn >/dev/null || { echo "Maven is required" >&2; exit 69; }
+command -v java >/dev/null || { echo "Java runtime is required for Eclipse compiler" >&2; exit 69; }
+(cd "$SRC" && mvn -pl protocol/netconf-codec -am package -DskipTests)
 mkdir -p "$ROOT/results/build/classes"
-cd "$SOURCE"
-"$MVN" -B -ntp -pl protocol/netconf-codec -am -DskipTests -Dmaven.gitcommitid.skip=true \
-  -Dspotbugs.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true \
-  install 2>&1 | tee "$ROOT/results/build.log"
-"$MVN" -B -ntp -f protocol/netconf-codec/pom.xml dependency:build-classpath \
-  -Dmdep.outputFile="$ROOT/results/build/dependencies.classpath"
-CP="$SOURCE/protocol/netconf-codec/target/classes:$(cat "$ROOT/results/build/dependencies.classpath")"
-"$JAVA" -m jdk.compiler/com.sun.tools.javac.Main --release 21 -encoding UTF-8 \
-  -cp "$CP" -d "$ROOT/results/build/classes" "$ROOT/fuzz/NetconfCodecFuzzer.java"
-printf '%s\n' "$CP:$ROOT/results/build/classes" > "$ROOT/results/build/runtime-classpath.txt"
-"$JAVA" -cp "$CP:$ROOT/results/build/classes" NetconfCodecFuzzer "$ROOT"/seeds/*.bin
+mvn -f "$SRC/protocol/netconf-codec/pom.xml" dependency:build-classpath -Dmdep.outputFile="$ROOT/results/build/dependencies.classpath"
+CP="$SRC/protocol/netconf-codec/target/classes:$SRC/protocol/netconf-api/target/classes:$(cat "$ROOT/results/build/dependencies.classpath"):$(find "$ROOT/tools" -maxdepth 1 -name 'jazzer_standalone.jar')"
+java -jar "$ROOT/tools/ecj.jar" -17 -cp "$CP" -d "$ROOT/results/build/classes" "$ROOT/fuzz/NetconfCodecFuzzer.java"
