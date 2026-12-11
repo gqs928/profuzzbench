@@ -9,3 +9,7 @@
 - **Metric boundary:** `cov` and `ft` are libFuzzer sanitizer-coverage feature counts, not a line-coverage percentage. The counts do not imply SNMP agent, network transport, SNMPv3, or semantic operation coverage.
 
 The complete preflight, formal log, initial-seed replay, final-corpus replay, source archive, build instructions, seed files, manifest and sidecar hashes are in this package. The central automation-framework experience entry is maintained only in the shared experience library, not duplicated here.
+
+## Separate direct UDP agent path (2026-12-06)
+
+The parser profile above remains unchanged and does not cover agent transactions. A separate loopback UDP mutation campaign now drives the system Net-SNMP 5.9.5.2 `snmpd` agent; its 30-second short check and 1,800-second campaign are documented in `results/118-net-snmp-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md`. The network run sent 50,592 packets and received 6,001 responses, including 2,530 responses to valid baseline Gets. The system package has no coverage or sanitizer instrumentation, so this agent run is direct-traffic evidence without coverage or sanitizer claims. Preserve both profiles as separate evidence.

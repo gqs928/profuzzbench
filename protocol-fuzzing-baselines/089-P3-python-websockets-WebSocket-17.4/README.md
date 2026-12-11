@@ -17,3 +17,11 @@ The valid seeds are produced by the exact target version's `Frame.serialize(mask
 See [ACCEPTANCE.md](ACCEPTANCE.md) for the completed 1,801-second campaign, validated merge/replay and cleanup record. After the campaign, run `bash post-run-validation.sh formal-30m` in the same pinned image; it verifies merge subprocess execution and refuses zero-output or failed merges.
 
 Framework experience is recorded only in the central `基准化经验库.md`.
+
+## Standard run entry
+
+Build and run the existing smoke with `./build.sh`, then use `./run.sh OUTDIR DURATION_SECONDS SEED`. For example: `./run.sh ./results/run-30m 1800 1`. The seed is passed to Atheris/libFuzzer; the target remains the in-process frame parser.
+
+## Loopback TCP direct-drive profile
+
+`build-direct-network.sh` prepares the pinned Python 3.14.10 runtime packages, websockets 17.4 source, and Atheris 3.1.0 wheel without installing packages system-wide. `run-direct-network-smoke.sh OUTDIR SECONDS SEED` starts the actual websockets server on `127.0.0.1`, sends each fuzz input as raw RFC 6455 frame bytes after a real HTTP Upgrade, and records server Upgrade, message, and close callbacks. This profile complements the in-process `Frame.parse()` campaign. Atheris reports its runtime sanitizer-hook availability in the run log; those messages are retained verbatim.

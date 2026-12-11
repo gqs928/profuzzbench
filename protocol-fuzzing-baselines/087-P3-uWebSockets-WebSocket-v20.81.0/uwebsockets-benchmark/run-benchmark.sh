@@ -4,8 +4,10 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$ROOT"
 DURATION=${1:-1800}
 NAME=${2:-formal-30m}
+SEED=${FUZZ_SEED:-1}
 [[ "$DURATION" =~ ^[0-9]+$ ]] || { echo 'duration must be integer seconds' >&2; exit 2; }
-OUT="$ROOT/results/$NAME"
+[[ "$SEED" =~ ^[0-9]+$ ]] || { echo 'seed must be a non-negative integer' >&2; exit 2; }
+OUT=${RUN_OUTDIR:-"$ROOT/results/$NAME"}
 [[ ! -e "$OUT" || -z "$(find "$OUT" -mindepth 1 -maxdepth 1 -print -quit)" ]] || { echo "output exists and is non-empty: $OUT" >&2; exit 2; }
 mkdir -p "$OUT/corpus" "$OUT/artifacts"
 cp build/build-lock.txt build/binaries.sha256 "$OUT/"
@@ -33,8 +35,9 @@ print(f"verified and copied exactly {len(entries)} manifest seeds")
 PY
 printf 'requested_duration_seconds=%s\nseed_count=%s\ntarget=uWebSockets v20.81.0 upstream fuzzing/WebSocket.cpp\n' \
   "$DURATION" "$(find "$OUT/corpus" -type f | wc -l)" > "$OUT/run-parameters.txt"
+printf 'seed=%s\n' "$SEED" >> "$OUT/run-parameters.txt"
 set +e
-build/bin/WebSocket "$OUT/corpus" -max_total_time="$DURATION" -max_len=65536 \
+build/bin/WebSocket "$OUT/corpus" -seed="$SEED" -max_total_time="$DURATION" -max_len=65536 \
   -timeout=10 -rss_limit_mb=4096 -print_final_stats=1 \
   -artifact_prefix="$OUT/artifacts/" > "$OUT/fuzzer.log" 2>&1
 status=$?

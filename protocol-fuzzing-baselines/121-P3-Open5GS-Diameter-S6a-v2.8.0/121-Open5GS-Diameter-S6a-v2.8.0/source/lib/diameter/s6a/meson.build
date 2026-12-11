@@ -49,6 +49,14 @@ if get_option('fuzzing')
         install : false)
 
     executable(
+        'open5gs_s6a_diameter_tcp_fuzz',
+        sources : files('../../../tests/fuzzing/diameter-s6a-tcp-fuzz.c'),
+        c_args : ['-fsanitize=fuzzer-no-link'],
+        dependencies : [libdiameter_s6a_dep],
+        link_args : [get_option('lib_fuzzing_engine'), '-lm', '-pthread'],
+        install : false)
+
+    executable(
         'open5gs_s6a_diameter_replay',
         sources : files('../../../tests/fuzzing/diameter-s6a-message-fuzz.c',
                          '../../../tests/fuzzing/diameter-s6a-replay.c'),

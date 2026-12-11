@@ -21,3 +21,11 @@
 - A host-Python seed verification attempt imported the host's unrelated `websockets` package and is preserved under `results/diagnostics/host-python-seed-check/`. It did not modify seeds or start fuzzing. All accepted seed checks run in the pinned virtual environment.
 
 Detailed engine output, manifests, build lock, corpus inventories, merge and smoke logs, image/container inspection and cleanup evidence are under `results/`. The Docker image and formal container were removed after package validation; see `results/formal-30m/container-cleanup/CLEANUP.md`.
+
+## 2026-12-06 — Loopback TCP direct-drive path
+
+The network path runs the actual `websockets.asyncio.server` on loopback TCP. Atheris inputs are sent as RFC 6455 frame bytes after HTTP Upgrade, with the original 1 MiB `max_size`; the client attempts a masked WebSocket close handshake. The six-second short run completed with 276 executions, 274 Upgrade callbacks, 88 messages, 63 MiB RSS, exit 0, and no `socket.send()` warning.
+
+The new network formal run completed 1,801 seconds with exit 0: 186,320 executions, 643 new units, 67 MiB peak RSS, 185,635 Upgrade callbacks, 112,608 messages, and 185,634 close callbacks. Preserve the 141,954 `socket.send() raised exception.` asyncio transport warnings. Atheris also reported that its sanitizer hooks were unavailable, so this run does not establish ASan/UBSan coverage. No crash artifact was produced; the fuzzer process exited normally and no server/fuzzer process remained. The in-process `Frame.parse()` formal result remains a separate profile and is not substituted for this TCP result.
+
+Evidence is in `network-build/results/direct-network-formal-close-handshake-30m-2026-12-06/`; the report is `../deliverables/12-protocol-baselines-2026-11-03-framework/089-python-websockets-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md`.

@@ -1,9 +1,4 @@
-# TACACS+ / Shrubbery tac_plus F4.0.4.32
 
-This is the independent #123 protocol delivery package. It contains the exact upstream release archive and a clean extracted source snapshot with one documented harness-only timeout change, the packet framing harness, synthetic seeds, full build/preflight/formal evidence, and the final 61-input replay.
+## TCP direct-drive update (2026-12-06)
 
-The harness calls the upstream `read_packet()` from `packet.c` through an `AF_UNIX/SOCK_STREAM` socketpair. It exercises the 12-byte TACACS+ header checks, major-version and declared-length limits, stream body read, first-packet sequence validation, and body decryption. It does not start the TACACS+ daemon, exercise the TCP listener or TLS, or execute the later authentication/authorization/accounting state machines. Any conclusion is limited to this framing/decryption seam.
-
-The seed generator creates 21 deterministic synthetic packets from RFC 8907 layouts and released source structures. It includes accepted and intentionally rejected frames, encrypted bodies using the harness test secret, header/body size boundaries, and major-version/sequence cases. No captured packets, real shared secrets, or credentials are included. `seeds/SEED-MANIFEST.tsv` records expected classification, construction basis, length, and SHA-256.
-
-See [ACCEPTANCE.md](ACCEPTANCE.md) for scope and evidence, [UPSTREAM.txt](UPSTREAM.txt) for version provenance, and [CLEANUP.txt](CLEANUP.txt) for image/cache cleanup. Framework lessons remain in the central experience library and are intentionally not duplicated here.
+A persistent loopback TCP harness now passes each fuzzed TACACS+ frame through the target's `read_packet()` socket read path. The 5-second short run passed with 565,180 TCP frames. The 1,800-second formal run passed with 305,439,687 TCP frames, 2,734,068 accepted packets, `cov=212` / `ft=1230`, 204 new units, and final replay exit 0; no sanitizer report was recorded. This exercises the target packet reader over TCP, not the full daemon listener or authentication policy. See `TCP-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md`.

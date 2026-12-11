@@ -37,3 +37,12 @@ The final corpus replay runs after the fuzz phase even if the fuzzer exits with 
 ## Central experience notes
 
 The benchmark-specific lessons for the future automatic baseline framework belong in the central [基准化经验库](../基准化经验库.md), not in this protocol package.
+
+## TCP direct-drive status (2026-12-06)
+
+A persistent loopback TCP harness now forwards every fuzzer input to the same instrumented `fr_tacacs_decode` test point. The 6-second short check passed with 135 received frames and 18 accepted / 117 rejected decoder inputs. The 1,800-second direct-drive campaign passed with 40,391 received frames, 2,663 accepted / 37,728 rejected inputs, `cov=625`, `ft=1065`, and final corpus replay exit 0; no ASan/UBSan/LSan diagnostic was recorded. This proves TCP ingress into the packet decoder, not a full FreeRADIUS daemon authentication session. See `TCP-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md` for exact evidence and preserved failed harness attempts.
+
+
+## Standard direct-drive entry
+
+`./run.sh OUTDIR DURATION_SECONDS SEED` invokes the Docker-backed TCP decoder campaign, passes the seed to libFuzzer, and stores the output under a new directory. The campaign exercises FreeRADIUS TACACS+ frame decoding over loopback TCP; it does not start a full authentication daemon.

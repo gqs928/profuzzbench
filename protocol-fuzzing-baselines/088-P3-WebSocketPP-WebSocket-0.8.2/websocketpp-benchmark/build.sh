@@ -24,7 +24,7 @@ python3 prepare-seeds.py --verify
   . /etc/os-release
   printf 'os=%s version=%s architecture=%s\n' "$NAME" "$VERSION_ID" "$(dpkg --print-architecture)"
   clang++ --version | head -n 1
-  dpkg-query -W -f='${binary:Package}\t${Version}\n' build-essential clang libboost-dev libclang-rt-21-dev python3
+  dpkg-query -W -f='${binary:Package}\t${Version}\n' build-essential clang libclang-rt-21-dev python3
 } > build/build-lock.txt
 sha256sum harness/fuzz_hybi13.cpp harness/upstream-hybi13-test.cpp build/bin/fuzz_hybi13 > build/binaries.sha256
 echo 'WebSocket++ hybi13 harness built and 1,000-input smoke PASS.'

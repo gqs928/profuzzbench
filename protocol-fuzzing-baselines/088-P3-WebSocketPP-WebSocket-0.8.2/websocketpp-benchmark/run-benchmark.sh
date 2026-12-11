@@ -4,8 +4,10 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$ROOT"
 DURATION=${1:-1800}
 NAME=${2:-formal-30m}
+SEED=${FUZZ_SEED:-1}
 [[ "$DURATION" =~ ^[0-9]+$ ]] || { echo 'duration must be integer seconds' >&2; exit 2; }
-OUT="$ROOT/results/$NAME"
+[[ "$SEED" =~ ^[0-9]+$ ]] || { echo 'seed must be a non-negative integer' >&2; exit 2; }
+OUT=${RUN_OUTDIR:-"$ROOT/results/$NAME"}
 [[ ! -e "$OUT" || -z "$(find "$OUT" -mindepth 1 -maxdepth 1 -print -quit)" ]] || { echo "output exists and is non-empty: $OUT" >&2; exit 2; }
 mkdir -p "$OUT/corpus" "$OUT/artifacts"
 python3 prepare-seeds.py --verify --report "$OUT/seed-corpus-at-start.tsv"
@@ -16,8 +18,9 @@ seed_count=$(find "$OUT/corpus" -maxdepth 1 -type f ! -name 'seeds-manifest.json
 [[ "$seed_count" -eq 12 ]] || { echo "unexpected initial corpus size: $seed_count" >&2; exit 72; }
 printf 'requested_duration_seconds=%s\nseed_count=%s\ntarget=WebSocket++ 0.8.2 hybi13 server processor\n' \
   "$DURATION" "$seed_count" > "$OUT/run-parameters.txt"
+printf 'seed=%s\n' "$SEED" >> "$OUT/run-parameters.txt"
 set +e
-build/bin/fuzz_hybi13 "$OUT/corpus" -max_total_time="$DURATION" -max_len=65536 \
+build/bin/fuzz_hybi13 "$OUT/corpus" -seed="$SEED" -max_total_time="$DURATION" -max_len=65536 \
   -timeout=10 -rss_limit_mb=4096 -print_final_stats=1 \
   -artifact_prefix="$OUT/artifacts/" > "$OUT/fuzzer.log" 2>&1
 status=$?

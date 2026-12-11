@@ -9,12 +9,12 @@ seconds=$1
 seed=$2
 label=$3
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-results_root="$repo_dir/results"
+results_root=${RESULTS_ROOT:-"$repo_dir/results"}
 campaign_dir="$results_root/$label"
 metadata_dir="$results_root/build-metadata"
 mkdir -p "$campaign_dir"
 mkdir -p "$metadata_dir"
-image_tag=codex-open5gs-diameter-libfuzzer:2.8.0
+image_tag=${IMAGE_TAG:-codex-open5gs-diameter-libfuzzer:2.8.0}
 image_id=$(docker image inspect "$image_tag" --format '{{.Id}}')
 host_uid=$(id -u)
 host_gid=$(id -g)

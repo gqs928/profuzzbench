@@ -1,4 +1,4 @@
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+FROM dockerproxy.net/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
 
 ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /tmp/freeradius-src
@@ -25,6 +25,7 @@ RUN apt-get -o Acquire::ForceIPv4=true -o Acquire::Retries=2 \
 
 COPY freeradius-v4-dev-2a193ce9307aa548456efcbb4a873e0027531fe6.tar.gz /tmp/freeradius.tar.gz
 COPY prepare_seeds.py /opt/benchmark/prepare_seeds.py
+COPY enable-tcp-fuzzer.py /opt/benchmark/enable-tcp-fuzzer.py
 COPY seeds/corpus/ /opt/benchmark/seeds/corpus/
 COPY seeds/SEED-MANIFEST.json /opt/benchmark/seeds/SEED-MANIFEST.json
 COPY run-container.sh /opt/benchmark/run-container.sh
@@ -44,6 +45,8 @@ RUN mkdir -p /tmp/freeradius-src \
     && mkdir -p build \
     && grep '^#define' src/include/autoconf.h | sed 's/#define /AC_/;s/ / := /' > build/autoconf.mk \
     && sed -i -E 's/^(AC_[A-Za-z0-9_]+)$/\1 :=/' build/autoconf.mk \
+    && make -j2 FUZZER_PROTO_LIBS=libfreeradius-tacacs.la build/bin/local/fuzzer_tacacs \
+    && python3 /opt/benchmark/enable-tcp-fuzzer.py \
     && make -j2 FUZZER_PROTO_LIBS=libfreeradius-tacacs.la build/bin/local/fuzzer_tacacs \
     && test -x build/bin/local/fuzzer_tacacs \
     && install -d /opt/benchmark/share/dictionary \

@@ -22,3 +22,12 @@
 The requested-duration baseline is complete and contains a reproducible UBSan finding in the parser dependency. It does not establish security severity or remote exploitability. Preserve the upstream behavior and report the finding; do not apply an unrecorded target patch.
 
 The source archive, instrumented source tree, Dockerfile, campaign scripts, initial seeds, formal logs, final corpus, crash artifacts, reproduction evidence, and toolchain lock are included in the delivery archive. Central automation-framework lessons are maintained in the parent `基准化经验库.md`, not duplicated inside this protocol package.
+
+## Direct TCP entry supplement
+
+The parser-only profile above is supplemented by `TCP-DIRECT-DRIVE-ACCEPTANCE-2026-12-06.md` and `run-tcp-campaign.sh`. That profile sends fuzzer inputs over loopback TCP into the same Open5GS/freeDiameter parser and dictionary implementation. Its 1,801-second direct-drive campaign completed with exit code 0 and one reported instance of the known UBSan null-dictionary finding; it does not claim peer CER/CEA negotiation or application-level MME/HSS transactions. Keep its evidence separate from the parser-only formal campaign.
+
+
+## Unified package entry (2026-12-11)
+
+The package-root `./run.sh OUTDIR DURATION_SECONDS SEED` now delegates to the real loopback TCP profile in `run-tcp-campaign.sh`; it no longer selects the parser-only campaign as the default package entry. The parser-only runner remains available as `run-parser-only.sh`. Its two-second short check completed in three seconds with exit code 0: 34,044 executions, `cov=1125`, `ft=3590`, 77 new units, and peak RSS 128 MiB. The TCP peer accepted and parsed all 34,044 frames; 30,344 were framing rejects, 746 dictionary accepts, and 2,954 dictionary rejects. UBSan reported the known null `dict_object` access at freeDiameter `dictionary.c:685` once; the run is therefore not a clean/no-finding pass. The log also reports an external-symbolizer path warning, with no ASan crash marker and no artifact. Evidence is in `results/unified-entry-short-20261211-root/`. The existing 1,801-second direct TCP formal campaign applies to this same path and remains reused.

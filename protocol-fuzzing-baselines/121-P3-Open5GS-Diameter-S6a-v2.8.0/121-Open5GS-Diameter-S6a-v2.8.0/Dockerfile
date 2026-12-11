@@ -1,4 +1,4 @@
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+FROM dockerproxy.net/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV LD_LIBRARY_PATH=/usr/lib/llvm-18/lib/clang/18/lib/linux
@@ -30,6 +30,7 @@ RUN cd /opt/open5gs-benchmark/source \
           -Dc_link_args=-shared-libasan \
           -Dfuzzing=true -Dlib_fuzzing_engine='-fsanitize=fuzzer,address,undefined' \
     && ninja -C build lib/diameter/s6a/open5gs_s6a_diameter_fuzz \
+                       lib/diameter/s6a/open5gs_s6a_diameter_tcp_fuzz \
                        lib/diameter/s6a/open5gs_s6a_diameter_replay \
                        subprojects/freeDiameter/extensions/dict_rfc5777.fdx \
                        subprojects/freeDiameter/extensions/dict_mip6i.fdx \

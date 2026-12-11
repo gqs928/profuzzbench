@@ -11,3 +11,19 @@
 - **Findings:** one deduplicated Java exception (`8e25a6e8ef3ed547`), reproduced in a fresh process from a 15-byte input. No other unique exception was reported. This is an implementation behavior finding, not a security severity assessment. Jazzer's first preflight attempt also exposed that its standalone Java reproducer path must be writable; the successful preflight/formal runs set `--reproducer_path` to the mounted artifacts directory.
 
 The Java coverage counters are instrumentation feedback, not line coverage. This completed baseline records a reproducible parser exception rather than suppressing it; the per-protocol package contains no copy of the central framework experience entry.
+
+
+## 2026-12-06 — IEC-104 loopback TCP direct-drive path
+
+The added network profile starts the upstream IEC-104 `Server` bound to loopback, permits Jazzer's SSRF detector only for that ephemeral local listener, performs STARTDT act/con, and sends each fuzz input over a fresh TCP connection. The server reports accepted connections and decoded ASDU callbacks. The original in-process APCI/ASDU profile remains a distinct scope.
+
+The 6-second entry run exited 0 after 739 fuzz executions (including 96 initial corpus invocations), 738 accepted connections, and 74 ASDU callbacks. The first two harness attempts are retained under `network-build/results/diagnostics/` and excluded: one hit Jazzer's SSRF guard before loopback authorization, and one exposed that IEC-104 requires STARTDT before sending I-format ASDUs.
+
+The 1,800-second network formal run completed 1,801 seconds with fuzzer exit 0: 45,341 executions, 269 new units, 808 MiB peak RSS, 45,340 accepted connections, and 7,064 decoded ASDU callbacks. It also logged 175 uncaught asynchronous listener `NullPointerException`s at upstream `Connection.java:411` (`aSduListener` was null). These are target findings and must remain visible even though the fuzzer process completed its timer. This is not a no-finding pass. No Jazzer crash artifact was written, and the run process exited cleanly.
+
+Build the network entry with `./build-direct-network.sh` and run `./run-direct-network-smoke.sh OUTDIR SECONDS SEED`. The current host has a JRE but no JDK; the build was verified using the pinned/extracted ECJ 3.39 compiler packages at `network-build/compiler-deps/`.
+
+
+## Standard entry refresh — 2026-12-10
+
+`./run.sh network-build/results/unified-entry-short-r3-20261210 5 117` exited 0. Jazzer executed 97 units (including the 96 initial corpus inputs); the loopback server accepted 96 connections and decoded 74 ASDUs. This confirms the standardized wrapper reaches the IEC-104 server path. The prior 1,801-second formal campaign and its 175 asynchronous `aSduListener` NPEs remain applicable.
