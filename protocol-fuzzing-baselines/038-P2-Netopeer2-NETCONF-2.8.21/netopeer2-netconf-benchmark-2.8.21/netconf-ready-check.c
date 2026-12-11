@@ -13,8 +13,10 @@ static void handle_sigterm(int signal_number) {
   stop_requested = 1;
 }
 
-static int ssh_server_responds(void) {
-  for (int attempt = 0; attempt < 3; attempt++) {
+static int ssh_server_responds(int attempts) {
+  /* AFLNet permits a testcase to take up to 15 seconds. Give a new SSH banner
+     the same window under load; a persistent outage still signals a crash. */
+  for (int attempt = 0; attempt < attempts; attempt++) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) return 0;
 
@@ -35,7 +37,7 @@ static int ssh_server_responds(void) {
     close(fd);
     if (size >= 8 && memcmp(banner, "SSH-2.0-", 8) == 0 &&
         memchr(banner, '\n', (size_t)size) != NULL) return 1;
-    usleep(100000);
+    if (attempt + 1 < attempts) usleep(100000);
   }
   return 0;
 }
@@ -49,7 +51,9 @@ static void report_service_failure(void) {
 
 int main(int argc, char **argv) {
   if (argc == 2 && strcmp(argv[1], "--once") == 0)
-    return ssh_server_responds() ? 0 : 1;
+    return ssh_server_responds(50) ? 0 : 1;
+  if (argc == 2 && strcmp(argv[1], "--fast-once") == 0)
+    return ssh_server_responds(3) ? 0 : 1;
 
   struct sigaction action = {0};
   action.sa_handler = handle_sigterm;
@@ -57,10 +61,10 @@ int main(int argc, char **argv) {
   if (sigaction(SIGTERM, &action, NULL) != 0) return 2;
 
   /* Check before AFLNet sends a testcase, then remain alive until -K. */
-  if (!ssh_server_responds()) return 1;
+  if (!ssh_server_responds(50)) return 1;
   while (!stop_requested) pause();
 
   /* Check again after the testcase so an external server crash is visible. */
-  if (!ssh_server_responds()) report_service_failure();
+  if (!ssh_server_responds(50)) report_service_failure();
   return 0;
 }

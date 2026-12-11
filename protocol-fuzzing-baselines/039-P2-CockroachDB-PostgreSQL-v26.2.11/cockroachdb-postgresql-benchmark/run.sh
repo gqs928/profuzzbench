@@ -10,11 +10,15 @@ DURATION=$2
 SEED=$3
 [[ $DURATION =~ ^[1-9][0-9]*$ ]] || { echo "duration must be a positive integer in seconds" >&2; exit 2; }
 [[ $SEED =~ ^[0-9]+$ ]] || { echo "seed must be a non-negative integer" >&2; exit 2; }
+if [[ ! -x "$ROOT/build/afl-fuzz" || ! -x "$ROOT/build/pgwire-ready-check" ]]; then
+  "$ROOT/build-aflnet.sh"
+fi
 mkdir -p "$OUTDIR"
 OUTDIR=$(CDPATH= cd -- "$OUTDIR" && pwd)
 [[ -z $(find "$OUTDIR" -mindepth 1 -maxdepth 1 -print -quit) ]] || { echo "output directory must be empty: $OUTDIR" >&2; exit 2; }
 startup_pid=""
 startup_log=$(mktemp "${TMPDIR:-/tmp}/cockroach-startup.XXXXXX")
+smoke_log=$(mktemp "${TMPDIR:-/tmp}/cockroach-smoke.XXXXXX")
 cleanup() {
   status=$?
   trap - EXIT
@@ -23,6 +27,7 @@ cleanup() {
     wait "$startup_pid" 2>/dev/null || true
   fi
   if [[ -f "$startup_log" ]]; then mv "$startup_log" "$OUTDIR/service-start.log"; fi
+  if [[ -f "$smoke_log" ]]; then mv "$smoke_log" "$OUTDIR/protocol-smoke.txt"; fi
   if [[ -x "$ROOT/stop-server-and-remove-image.sh" ]]; then
     "$ROOT/stop-server-and-remove-image.sh" >"$OUTDIR/cleanup.log" 2>&1 || status=$?
   fi
@@ -46,4 +51,5 @@ if [[ $ready != 1 ]]; then
   cat "$startup_log" >&2 || true
   exit 1
 fi
+python3 "$ROOT/protocol_smoke.py" | tee "$smoke_log"
 AFLNET_SEED=$SEED "$ROOT/fuzz.sh" "$OUTDIR" "$DURATION"

@@ -16,3 +16,7 @@ The locked OCI index digest was retrieved through `dockerproxy.net` and verified
 All 11 saved `replayable-hangs` candidates were replayed individually against this exact image. Each candidate produced a connection reset; a fresh PostgreSQL-wire `SELECT 1` immediately after each replay returned one row, no error, and `ReadyForQuery`. The CockroachDB process remained running, and a final SQL smoke passed. These are connection-level closes for malformed or incomplete candidate requests, not server crashes or persistent hangs.
 
 The existing formal campaign remains the 1,801-active-second run recorded above. The QEMU exact-image recheck closes the prior runtime replay gap without changing the formal run data. Full replay, SQL smoke, image identity, and cleanup records are stored in `evidence/runtime-acceptance-2026-12-04/39-cockroachdb-qemu-recheck-r1/`.
+
+## Unified host entry check — 2026-12-10
+
+The packaged `./run.sh OUTDIR DURATION_SECONDS SEED` was exercised on this x86-64-v3-limited host using static `qemu-x86_64` user-mode execution of the unchanged, digest-pinned image. PostgreSQL-wire `SELECT 1` returned one row, no errors, and `ReadyForQuery`. AFLNet ran for 21 active seconds, completed 162 executions and 12 response-state paths with 100% stability, 0 crash/hang findings, and exit 0. `bitmap_cvg=0%` is not source coverage. The exact OCI image was removed after the check; evidence is in `results/cockroachdb-pgwire-unified-entrypoint-acceptance-r2/`.

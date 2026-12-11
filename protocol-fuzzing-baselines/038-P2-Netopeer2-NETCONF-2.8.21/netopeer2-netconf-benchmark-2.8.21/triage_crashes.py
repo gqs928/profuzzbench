@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Replay health-monitor crash candidates and record whether SSH stays available."""
+"""Replay AFLNet's length-prefixed crash sequences and record SSH availability."""
 import json
+import argparse
 import pathlib
 import socket
 import subprocess
 import time
 
-ROOT = pathlib.Path("/results/netconf-30m")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("aflnet_out", nargs="?", type=pathlib.Path,
+                    default=pathlib.Path("/results/netconf-30m"))
+ROOT = parser.parse_args().aflnet_out
 CRASH_DIR = ROOT / "replayable-crashes"
 PROBE = "/opt/benchmark/netconf-ready-check"
 RECOVER = "/opt/benchmark/server-recover.sh"
 RECOVERY_LOG_DIR = ROOT / "crash-triage-recovery"
+MAX_MESSAGE_BYTES = 16 * 1024 * 1024
+RESPONSE_IDLE_SECONDS = 0.25
+RESPONSE_LIMIT_SECONDS = 2.0
 
 
 def healthy():
@@ -35,23 +42,69 @@ def recover():
     return result.returncode == 0
 
 
+def decode_messages(path):
+    """Decode save_kl_messages_to_file(..., replay_enabled=1) output."""
+    data = path.read_bytes()
+    messages = []
+    offset = 0
+    while offset < len(data):
+        if len(data) - offset < 4:
+            raise ValueError(f"truncated message length at offset {offset}")
+        size = int.from_bytes(data[offset:offset + 4], "little")
+        offset += 4
+        if not size or size > MAX_MESSAGE_BYTES:
+            raise ValueError(f"invalid message length {size} at offset {offset - 4}")
+        end = offset + size
+        if end > len(data):
+            raise ValueError(f"message length {size} exceeds file at offset {offset - 4}")
+        messages.append(data[offset:end])
+        offset = end
+    if not messages:
+        raise ValueError("empty replayable crash sequence")
+    return messages
+
+
+def drain_response(sock):
+    received = 0
+    deadline = time.monotonic() + RESPONSE_LIMIT_SECONDS
+    while time.monotonic() < deadline:
+        sock.settimeout(min(RESPONSE_IDLE_SECONDS, deadline - time.monotonic()))
+        try:
+            chunk = sock.recv(65536)
+        except socket.timeout:
+            break
+        if not chunk:
+            return received, "peer_closed"
+        received += len(chunk)
+    return received, "quiet"
+
+
 def send_candidate(path):
+    messages = decode_messages(path)
+    result = {"message_count": len(messages), "messages_sent": 0,
+              "response_bytes": 0, "send_error": None, "peer_closed": False}
     try:
         with socket.create_connection(("127.0.0.1", 1830), timeout=4) as sock:
-            sock.settimeout(2)
-            sock.sendall(path.read_bytes())
-            sock.shutdown(socket.SHUT_WR)
-            # Drain briefly so the SSH subsystem processes the complete request.
-            deadline = time.monotonic() + 0.5
-            while time.monotonic() < deadline:
+            for index, message in enumerate(messages, 1):
                 try:
-                    if not sock.recv(65536):
+                    sock.sendall(message)
+                    result["messages_sent"] += 1
+                    byte_count, outcome = drain_response(sock)
+                    result["response_bytes"] += byte_count
+                    if outcome == "peer_closed":
+                        result["peer_closed"] = True
                         break
-                except socket.timeout:
+                except OSError as exc:
+                    result["send_error"] = {
+                        "message_index": index,
+                        "error": type(exc).__name__,
+                    }
                     break
-        return "sent"
+        result["status"] = "sent" if result["messages_sent"] == len(messages) else "incomplete"
     except OSError as exc:
-        return type(exc).__name__
+        result["status"] = "connect_error"
+        result["send_error"] = {"message_index": 0, "error": type(exc).__name__}
+    return result
 
 
 def main():
@@ -67,7 +120,8 @@ def main():
         "candidates": [],
     }
     for path in candidates:
-        item = {"candidate": path.name, "bytes": path.stat().st_size, "trials": []}
+        item = {"candidate": path.name, "bytes": path.stat().st_size,
+                "format": "AFLNet length-prefixed message sequence", "trials": []}
         for trial in range(1, 4):
             report["total_trials"] += 1
             if not healthy():
@@ -75,7 +129,7 @@ def main():
                 if not recover():
                     report["recovery_failures"] += 1
             outcome = send_candidate(path)
-            if outcome != "sent":
+            if outcome["status"] != "sent":
                 report["connect_failures"] += 1
             time.sleep(0.35)
             available = healthy()
@@ -86,7 +140,7 @@ def main():
                     report["recovery_failures"] += 1
             item["trials"].append({
                 "trial": trial,
-                "send": outcome,
+                "replay": outcome,
                 "ssh_available_after_test": available,
             })
         item["outage_reproduced"] = any(

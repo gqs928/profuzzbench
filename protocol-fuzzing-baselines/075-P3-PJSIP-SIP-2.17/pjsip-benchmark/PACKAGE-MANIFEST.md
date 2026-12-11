@@ -1,1 +1,3 @@
 The standalone ZIP includes the exact source archive and version lock, build/runtime toolchain evidence, upstream fuzz target and source corpus provenance, build logs, preflight/formal logs, native metrics and generated corpus, final-image smoke, plus acceptance and checksum evidence. It excludes Docker build cache and the central aggregated experience library.
+
+The direct-drive package also includes `network_fuzz_sip.c`, the loopback UDP direct runner and build recipe, the deterministic OPTIONS request/response seed, short-check evidence, the 1,800-second network-path result, fresh-process corpus replay evidence, and a direct-path acceptance record. Reproducible build outputs are intentionally excluded.

@@ -6,16 +6,15 @@ The official image runs a single-node insecure cluster bound to localhost. Docke
 
 The AFLNet adapter uses PostgreSQL 3.0 StartupMessage and backend-message framing. Seeds issue read-only SQL so state does not accumulate across queue replay. AFLNet runs in network-only protocol-state feedback mode (`-n -E`); the official image is not compiler-instrumented, so `bitmap_cvg` is not source-code coverage and is reported as such.
 
-## Build and run
+## Unified host entry
 
 ```sh
-./build-aflnet.sh
-./start-server.sh
-python3 protocol_smoke.py
-./fuzz.sh results/cockroachdb-pgwire-30m 1800
+./run.sh results/cockroachdb-pgwire-30m 1800 39
 python3 replay_queue.py results/cockroachdb-pgwire-30m
 python3 protocol_smoke.py
 ```
+
+`run.sh OUTDIR DURATION_SECONDS SEED` builds the local AFLNet adapter if its binaries are absent, starts the exact pinned CockroachDB OCI image on loopback, waits for a PostgreSQL-wire response, runs AFLNet for the requested active duration, records the result and cleans up the service container. On x86-64 hosts without the CPU features required by the image's glibc, `start-server.sh` uses installed static `qemu-x86_64` user-mode emulation without changing the image or binary; Debian/Kali users can provide it with `qemu-user-static`. The runtime environment requires Docker and the pinned official CockroachDB image; this target has no custom Dockerfile because the benchmark uses the vendor's unmodified image.
 
 After verifying the delivery ZIP and SHA-256, remove the dedicated container and official image with `./stop-server-and-remove-image.sh`.
 

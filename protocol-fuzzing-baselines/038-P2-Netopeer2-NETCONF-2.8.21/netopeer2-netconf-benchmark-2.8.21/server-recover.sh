@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 OUTDIR=${1:-/results}
 
-ssh_ready() { "$ROOT/netconf-ready-check" --once >/dev/null 2>&1; }
+ssh_ready() { "$ROOT/netconf-ready-check" --fast-once >/dev/null 2>&1; }
 if ssh_ready; then exit 0; fi
 mkdir -p "$OUTDIR"
 log_recovery() {
